@@ -49,7 +49,6 @@ public final class DataSaveCoordinatorManager implements DataSaveCoordinatorProv
 		server.saveEverything(false, false, false);
 		lastMetrics = new SaveMetrics("shutdown", 0L, 0L, 0L,
 			Math.max(0L, (System.nanoTime() - start) / 1_000_000L), 0L);
-		LOGGER.info("Madoku vanilla SavedData save completed: {}", lastMetrics);
 	}
 
 	public static SaveMetrics getLastMetrics() { return lastMetrics; }

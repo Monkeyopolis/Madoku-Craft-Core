@@ -143,11 +143,6 @@ public final class TimeSleepManager {
 			wakeTargetWorldTime = Math.max(wakeTargetWorldTime, targetWakeTime);
 		}
 
-		LOGGER.info(
-			"Madoku sleep-forward sleep started: worldTime={}, wakeTarget={}",
-			currentTime,
-			wakeTargetWorldTime
-		);
 	}
 
 	public static void onWorldTimeAdvanced(MinecraftServer server, long absoluteDayTime) {
@@ -184,13 +179,6 @@ public final class TimeSleepManager {
 
 		if (wokeSleepingPlayer) {
 			wakeTargetWorldTime = -1L;
-			final long finalWakeTarget = wakeTarget;
-			LOGGER.info(
-				"Madoku sleep-forward wake: worldTime={}, wakeTarget={}, clearWeather={}",
-				absoluteDayTime,
-				finalWakeTarget,
-				TimeConfigManager.shouldClearWeather()
-			);
 		}
 	}
 

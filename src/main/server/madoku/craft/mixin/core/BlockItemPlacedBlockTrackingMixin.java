@@ -7,6 +7,7 @@ import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.core.Direction;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -55,8 +56,16 @@ public abstract class BlockItemPlacedBlockTrackingMixin {
 			return null;
 		}
 
-		BlockPos placedPos = context.getClickedPos();
-		return placedPos == null ? null : placedPos.immutable();
+		BlockPos clickedPos = context.getClickedPos();
+		if (clickedPos == null) {
+			return null;
+		}
+		if (context.replacingClickedOnBlock()) {
+			return clickedPos.immutable();
+		}
+
+		Direction clickedFace = context.getClickedFace();
+		return clickedFace == null ? null : clickedPos.relative(clickedFace).immutable();
 	}
 }
 
