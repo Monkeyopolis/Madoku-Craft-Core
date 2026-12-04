@@ -6,7 +6,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.attribute.BedRule;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.saveddata.WeatherData;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -93,7 +92,7 @@ public final class TimeSleepManager {
 		if (!isSleepTransitionActive()) {
 			return true;
 		}
-		return MadokuTimeManager.isSleepTime(player.level().getOverworldClockTime());
+		return MadokuTimeManager.isSleepTime(player.level().getDayTime());
 	}
 
 	public static boolean shouldAllowBedSleepByTime(BedRule bedRule, Level level, Player player) {
@@ -135,7 +134,7 @@ public final class TimeSleepManager {
 			return;
 		}
 
-		long currentTime = level.getOverworldClockTime();
+		long currentTime = level.getDayTime();
 		long targetWakeTime = resolveNextMorningWakeTime(currentTime);
 		if (wakeTargetWorldTime < 0L || currentTime < wakeTargetWorldTime) {
 			wakeTargetWorldTime = targetWakeTime;
@@ -201,13 +200,13 @@ public final class TimeSleepManager {
 				new Class<?>[] { int.class, int.class, boolean.class, boolean.class },
 				new Object[] { 0, 0, false, false }
 			);
-			WeatherData weatherData = level.getWeatherData();
+			Object weatherData = invokeNoArg(level, "getWeatherData");
 			if (weatherData != null) {
-				weatherData.setClearWeatherTime(0);
-				weatherData.setThundering(false);
-				weatherData.setThunderTime(0);
-				weatherData.setRaining(false);
-				weatherData.setRainTime(0);
+				invokeWeatherSetter(weatherData, "setClearWeatherTime", new Class<?>[] { int.class }, new Object[] { 0 });
+				invokeWeatherSetter(weatherData, "setThundering", new Class<?>[] { boolean.class }, new Object[] { false });
+				invokeWeatherSetter(weatherData, "setThunderTime", new Class<?>[] { int.class }, new Object[] { 0 });
+				invokeWeatherSetter(weatherData, "setRaining", new Class<?>[] { boolean.class }, new Object[] { false });
+				invokeWeatherSetter(weatherData, "setRainTime", new Class<?>[] { int.class }, new Object[] { 0 });
 			}
 		} catch (RuntimeException exception) {
 			LOGGER.warn("Failed to clear weather after sleep forward-time.", exception);
@@ -242,6 +241,18 @@ public final class TimeSleepManager {
 		} catch (ReflectiveOperationException | RuntimeException ignored) {
 			// If a setter is unavailable on this mapping/runtime, we keep going.
 			return false;
+		}
+	}
+
+	private static Object invokeNoArg(Object target, String methodName) {
+		if (target == null || methodName == null || methodName.isBlank()) return null;
+		Method method = findWeatherSetter(target.getClass(), methodName);
+		if (method == null || method.getParameterCount() != 0) return null;
+		try {
+			if (!method.canAccess(target)) method.setAccessible(true);
+			return method.invoke(target);
+		} catch (ReflectiveOperationException | RuntimeException ignored) {
+			return null;
 		}
 	}
 

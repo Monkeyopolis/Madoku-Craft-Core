@@ -83,7 +83,7 @@ public final class SyncGlobalManager {
 		CustomPacketPayload.Type<T> type,
 		StreamCodec<RegistryFriendlyByteBuf, T> codec
 	) {
-		PayloadTypeRegistry.clientboundPlay().register(type, codec);
+		PayloadTypeRegistry.playS2C().register(type, codec);
 	}
 
 }

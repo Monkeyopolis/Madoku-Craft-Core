@@ -17,6 +17,8 @@ import net.minecraft.world.Container;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.animal.sheep.Sheep;
+import net.minecraft.world.item.DyeColor;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.storage.loot.LootContext;
@@ -212,13 +214,14 @@ public final class LootTableEntitiesAPIManager {
 			return generated;
 		}
 
-		ItemStack wool = new ItemStack(Items.WOOL.pick(sheep.getColor()));
+		Item woolItem = woolItem(sheep.getColor());
+		ItemStack wool = new ItemStack(woolItem);
 		List<ItemStack> adjusted = new ArrayList<>(generated.size());
 		for (ItemStack stack : generated) {
 			if (stack == null || stack.isEmpty()) {
 				continue;
 			}
-			if (Items.WOOL.asList().contains(stack.getItem())) {
+			if (isWool(stack.getItem())) {
 				if (!sheep.isSheared()) {
 					adjusted.add(stack.transmuteCopy(wool.getItem(), stack.getCount()));
 				}
@@ -227,6 +230,36 @@ public final class LootTableEntitiesAPIManager {
 			adjusted.add(stack);
 		}
 		return List.copyOf(adjusted);
+	}
+
+	private static boolean isWool(Item item) {
+		return item == Items.WHITE_WOOL || item == Items.ORANGE_WOOL || item == Items.MAGENTA_WOOL
+			|| item == Items.LIGHT_BLUE_WOOL || item == Items.YELLOW_WOOL || item == Items.LIME_WOOL
+			|| item == Items.PINK_WOOL || item == Items.GRAY_WOOL || item == Items.LIGHT_GRAY_WOOL
+			|| item == Items.CYAN_WOOL || item == Items.PURPLE_WOOL || item == Items.BLUE_WOOL
+			|| item == Items.BROWN_WOOL || item == Items.GREEN_WOOL || item == Items.RED_WOOL
+			|| item == Items.BLACK_WOOL;
+	}
+
+	private static Item woolItem(DyeColor color) {
+		return switch (color == null ? DyeColor.WHITE : color) {
+			case WHITE -> Items.WHITE_WOOL;
+			case ORANGE -> Items.ORANGE_WOOL;
+			case MAGENTA -> Items.MAGENTA_WOOL;
+			case LIGHT_BLUE -> Items.LIGHT_BLUE_WOOL;
+			case YELLOW -> Items.YELLOW_WOOL;
+			case LIME -> Items.LIME_WOOL;
+			case PINK -> Items.PINK_WOOL;
+			case GRAY -> Items.GRAY_WOOL;
+			case LIGHT_GRAY -> Items.LIGHT_GRAY_WOOL;
+			case CYAN -> Items.CYAN_WOOL;
+			case PURPLE -> Items.PURPLE_WOOL;
+			case BLUE -> Items.BLUE_WOOL;
+			case BROWN -> Items.BROWN_WOOL;
+			case GREEN -> Items.GREEN_WOOL;
+			case RED -> Items.RED_WOOL;
+			case BLACK -> Items.BLACK_WOOL;
+		};
 	}
 
 	private static boolean isSheepShearingContext(LootContext lootContext) {

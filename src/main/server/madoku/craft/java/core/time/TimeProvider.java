@@ -1,11 +1,9 @@
 package madoku.craft.java.core.time;
 
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.attribute.BedRule;
-import net.minecraft.world.clock.ClockTimeMarker;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 
@@ -17,12 +15,13 @@ public interface TimeProvider {
 	default void onServerStopping(MinecraftServer server) { }
 	default void update(MinecraftServer server) { }
 	default float resolveWorldClockRate(MinecraftServer server) { return 1.0F; }
+	default long resolveNextWorldTime(ServerLevel level, long vanillaNextDayTime) { return vanillaNextDayTime; }
 	default long getElapsedGameplayTicks() { return 0L; }
 	default long getGameplayTickDelta() { return 0L; }
 	default long getElapsedWorldTimeTicks() { return 0L; }
 	default long getWorldTimeDelta() { return 0L; }
 	default long getCurrentAbsoluteDayTime() { return 0L; }
-	default long getCurrentAbsoluteDayTime(ServerLevel world) { return world == null ? 0L : world.getOverworldClockTime(); }
+	default long getCurrentAbsoluteDayTime(ServerLevel world) { return world == null ? 0L : world.getDayTime(); }
 	default boolean isEnabled() { return false; }
 	default long getGameplayTicksPerDay() { return TimeAPIManager.MINECRAFT_TICKS_PER_CYCLE; }
 	default long getDay(long absoluteDayTime) { return Math.floorDiv(absoluteDayTime, TimeAPIManager.MINECRAFT_TICKS_PER_CYCLE); }
@@ -39,7 +38,7 @@ public interface TimeProvider {
 	default int getTotalMinutes(long absoluteDayTime) { return 0; }
 	default int getClockHour(long absoluteDayTime) { return 0; }
 	default long resolveClockHourToMinecraftTimeTicks(int clockHour) { return 0L; }
-	default long resolveConfiguredTimeMarkerTicks(ResourceKey<ClockTimeMarker> markerKey) { return 0L; }
+	default long resolveConfiguredTimeMarkerTicks(Object markerKey) { return -1L; }
 	default int getCycleMinutes(long absoluteDayTime) { return 0; }
 	default void broadcastWorldTimeNow(MinecraftServer server) { }
 	default void broadcastWorldTimeIfChanged(MinecraftServer server) { }

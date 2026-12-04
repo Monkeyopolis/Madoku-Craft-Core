@@ -1,11 +1,8 @@
 package madoku.craft.java.core.time;
 
 import madoku.craft.java.core.season.SeasonAPIManager;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.clock.ClockTimeMarker;
-import net.minecraft.world.clock.ClockTimeMarkers;
 
 
 public final class TimeClockManager {
@@ -23,6 +20,7 @@ public final class TimeClockManager {
 	private static volatile boolean hasObservedGameplayTicks = false;
 	private static volatile long lastObservedGameplayTicks = 0L;
 	private static volatile long lastGameplayTickDelta = 0L;
+	private static volatile double worldTimeRemainder = 0.0D;
 
 	private TimeClockManager() {
 	}
@@ -53,7 +51,7 @@ public final class TimeClockManager {
 		}
 
 		observeGameplayTicks(getGameplayTicks());
-		long observedDayTime = overworld.getOverworldClockTime();
+		long observedDayTime = overworld.getDayTime();
 		observeWorldTime(observedDayTime);
 		TimeSleepManager.onWorldTimeAdvanced(server, observedDayTime);
 
@@ -73,7 +71,7 @@ public final class TimeClockManager {
 			return 1.0F;
 		}
 
-		long currentDayTime = overworld.getOverworldClockTime();
+		long currentDayTime = overworld.getDayTime();
 		String seasonId = SeasonAPIManager.getCurrentSeasonId();
 		int clockHour = getClockHour(currentDayTime);
 		boolean daytime = isDaytime(clockHour);
@@ -92,6 +90,33 @@ public final class TimeClockManager {
 			Math.round(resolvedRate / WORLD_CLOCK_RATE_STEP) * WORLD_CLOCK_RATE_STEP
 		);
 		return (float) quantizedRate;
+	}
+
+	/** Resolves the next overworld time value used by ServerLevel.tickTime(). */
+	public static long resolveNextWorldTime(ServerLevel level, long vanillaNextDayTime) {
+		if (level == null || !isEnabled()) {
+			worldTimeRemainder = 0.0D;
+			return vanillaNextDayTime;
+		}
+
+		MinecraftServer server = level.getServer();
+		if (server == null || server.overworld() != level) {
+			return vanillaNextDayTime;
+		}
+
+		if (hasObservedWorldTime && level.getDayTime() < lastObservedWorldDayTime) {
+			worldTimeRemainder = 0.0D;
+		}
+
+		float rate = resolveWorldClockRate(server);
+		if (!Float.isFinite(rate) || rate <= 0.0F) {
+			return vanillaNextDayTime;
+		}
+
+		worldTimeRemainder += rate;
+		long wholeTicks = (long) Math.floor(worldTimeRemainder);
+		worldTimeRemainder -= wholeTicks;
+		return wholeTicks <= 0L ? level.getDayTime() : safeAdd(level.getDayTime(), wholeTicks);
 	}
 
 	public static long getElapsedGameplayTicks() {
@@ -119,7 +144,7 @@ public final class TimeClockManager {
 
 	public static long getCurrentAbsoluteDayTime(ServerLevel world) {
 		if (world != null) {
-			return world.getOverworldClockTime();
+			return world.getDayTime();
 		}
 		return getCurrentAbsoluteDayTime();
 	}
@@ -204,22 +229,8 @@ public final class TimeClockManager {
 		return (minecraftMinutes * MINECRAFT_TICKS_PER_CYCLE) / MINUTES_PER_DAY;
 	}
 
-	public static long resolveConfiguredTimeMarkerTicks(ResourceKey<ClockTimeMarker> markerKey) {
-		if (!TimeConfigManager.isSleepTimeTransitionsEnabled() || markerKey == null) {
-			return -1L;
-		}
-		if (ClockTimeMarkers.DAY.equals(markerKey)) {
-			return resolveClockHourToMinecraftTimeTicks(TimeConfigManager.getMorningMinutes());
-		}
-		if (ClockTimeMarkers.NOON.equals(markerKey)) {
-			return resolveClockHourToMinecraftTimeTicks(TimeConfigManager.getNoonMinutes());
-		}
-		if (ClockTimeMarkers.NIGHT.equals(markerKey)) {
-			return resolveClockHourToMinecraftTimeTicks(TimeConfigManager.getNightMinutesTransition());
-		}
-		if (ClockTimeMarkers.MIDNIGHT.equals(markerKey)) {
-			return resolveClockHourToMinecraftTimeTicks(TimeConfigManager.getMidnightMinutes());
-		}
+	/** Minecraft 1.21.11 has no clock-marker registry to remap. */
+	public static long resolveConfiguredTimeMarkerTicks(Object markerKey) {
 		return -1L;
 	}
 
@@ -238,7 +249,7 @@ public final class TimeClockManager {
 			return;
 		}
 		observeGameplayTicks(getGameplayTicks());
-		observeWorldTime(overworld.getOverworldClockTime());
+		observeWorldTime(overworld.getDayTime());
 	}
 
 	private static void observeGameplayTicks(long value) {
@@ -269,6 +280,7 @@ public final class TimeClockManager {
 		hasObservedGameplayTicks = false;
 		lastObservedGameplayTicks = 0L;
 		lastGameplayTickDelta = 0L;
+		worldTimeRemainder = 0.0D;
 	}
 
 	private static boolean isDaytime(int totalMinutes) {

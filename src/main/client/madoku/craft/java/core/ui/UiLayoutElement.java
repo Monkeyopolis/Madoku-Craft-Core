@@ -1,7 +1,7 @@
 package madoku.craft.java.core.ui;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.resources.Identifier;
 
 /** A client-side UI/HUD element that can participate in the shared layout editor. */
@@ -32,7 +32,7 @@ public interface UiLayoutElement {
 	}
 
 	/** Renders the element while edit mode is active. */
-	default void renderEditor(GuiGraphicsExtractor context, Minecraft client, int x, int y) { }
+	default void renderEditor(GuiGraphics context, Minecraft client, int x, int y) { }
 
 	default String displayName() {
 		return id().toString();

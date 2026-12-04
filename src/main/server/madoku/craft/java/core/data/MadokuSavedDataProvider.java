@@ -8,7 +8,7 @@ import net.minecraft.nbt.NbtOps;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.saveddata.SavedDataType;
-import net.minecraft.world.level.storage.SavedDataStorage;
+import net.minecraft.world.level.storage.DimensionDataStorage;
 
 /** Built-in SavedData provider used by Madoku's data APIs. */
 public final class MadokuSavedDataProvider implements SavedDataProvider {
@@ -31,7 +31,7 @@ public final class MadokuSavedDataProvider implements SavedDataProvider {
 		return tag instanceof CompoundTag compound ? compound : new CompoundTag();
 	}
 
-	private MadokuSavedData get(SavedDataStorage storage, SavedDataType<MadokuSavedData> type) {
+	private MadokuSavedData get(DimensionDataStorage storage, SavedDataType<MadokuSavedData> type) {
 		return storage.computeIfAbsent(type);
 	}
 

@@ -115,7 +115,7 @@ public final class ClientSeasonalPrecipitationState {
 
 	private static long currentAbsoluteDayTime() {
 		ClientLevel clientLevel = level;
-		return clientLevel == null ? 0L : clientLevel.getOverworldClockTime();
+		return clientLevel == null ? 0L : clientLevel.getDayTime();
 	}
 
 	public static boolean isSynchronized() {

@@ -1,7 +1,7 @@
 {
   "required": true,
   "package": "madoku.craft.mixin",
-  "compatibilityLevel": "JAVA_25",
+  "compatibilityLevel": "JAVA_21",
   "mixins": [
     "attributes.LootPoolSingletonContainerAccessor",
     "attributes.NestedLootTableAccessor",
@@ -32,7 +32,6 @@
     "core.ServerClockManagerMixin",
     "core.ServerLevelActiveChunkTickMixin",
     "core.ServerPlayerSleepTimeMixin",
-    "core.TimelineMixin",
     "inventory.SlotAccessor",
     "item.ItemBuiltInRegistryHolderAccessor",
     "item.ItemComponentsAccessor",

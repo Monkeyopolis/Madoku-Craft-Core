@@ -24,7 +24,7 @@ import madoku.craft.mixin.core.KeyMappingAccessor;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
@@ -138,7 +138,7 @@ public final class UiLayoutAPIManager {
 		if (client == null) return;
 		boolean editKeyDown = isEditKeyDown();
 
-		if (editMode && !(client.gui.screen() instanceof UiLayoutScreen)) {
+		if (editMode && !(client.screen instanceof UiLayoutScreen)) {
 			finishEditing();
 		}
 
@@ -164,13 +164,13 @@ public final class UiLayoutAPIManager {
 		if (key == null) return false;
 		return key.getType() == InputConstants.Type.MOUSE
 			? editKey.isDown()
-			: InputConstants.isKeyDown(key.getValue());
+			: InputConstants.isKeyDown(Minecraft.getInstance().getWindow(), key.getValue());
 	}
 
 	private static boolean canOpenEditor(Minecraft client) {
 		return client.player != null
 			&& client.level != null
-			&& client.gui.screen() == null
+			&& client.screen == null
 			&& !client.player.isSpectator()
 			&& hasEnabledElement(client);
 	}
@@ -188,7 +188,7 @@ public final class UiLayoutAPIManager {
 	private static void closeEditor(Minecraft client) {
 		finishEditing();
 		if (closingEditor) return;
-		if (client.gui.screen() instanceof UiLayoutScreen) {
+		if (client.screen instanceof UiLayoutScreen) {
 			closingEditor = true;
 			try {
 				client.setScreenAndShow(null);
@@ -358,7 +358,7 @@ public final class UiLayoutAPIManager {
 			return true;
 		}
 
-		private void renderEditor(GuiGraphicsExtractor context, int mouseX, int mouseY) {
+		private void renderEditor(GuiGraphics context, int mouseX, int mouseY) {
 			Minecraft client = Minecraft.getInstance();
 			for (UiLayoutElement element : ELEMENTS.values()) {
 				if (!element.isEnabled(client) || !element.isVisible(client)) continue;
@@ -374,10 +374,10 @@ public final class UiLayoutAPIManager {
 			int textX = (this.width - textWidth) / 2;
 			int textY = 8;
 			context.fill(RenderPipelines.GUI, textX - 5, textY - 3, textX + textWidth + 5, textY + client.font.lineHeight + 3, INSTRUCTION_BACKGROUND_COLOR);
-			context.text(client.font, instruction, textX, textY, INSTRUCTION_TEXT_COLOR, true);
+			context.drawString(client.font, instruction, textX, textY, INSTRUCTION_TEXT_COLOR, true);
 		}
 
-		private void drawOutline(GuiGraphicsExtractor context, UiLayoutElement.Bounds bounds, int color) {
+		private void drawOutline(GuiGraphics context, UiLayoutElement.Bounds bounds, int color) {
 			if (bounds.width() <= 0 || bounds.height() <= 0) return;
 			int left = bounds.x();
 			int top = bounds.y();

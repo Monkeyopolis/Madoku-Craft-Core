@@ -10,7 +10,6 @@ import madoku.craft.java.core.json.JSONAPIManager;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.crafting.CampfireCookingRecipe;
 import net.minecraft.world.item.crafting.CraftingRecipe;
 import net.minecraft.world.item.crafting.Ingredient;
@@ -112,12 +111,12 @@ public final class RecipesFormatManager {
 		}
 	}
 
-	static ItemStackTemplate buildResultTemplate(JsonObject root, String defaultItemId, int defaultCount) {
+	static ItemStack buildResultTemplate(JsonObject root, String defaultItemId, int defaultCount) {
 		String resultItemId = readString(root, RecipesConfigManager.FIELD_RESULT_ITEM_ID, defaultItemId);
 		Item item = resolveItem(resultItemId);
 		if (item == null) return null;
 		int count = Math.max(1, readInt(root, RecipesConfigManager.FIELD_RESULT_COUNT, defaultCount));
-		return new ItemStackTemplate(item, count);
+		return new ItemStack(item, count);
 	}
 
 	static Ingredient readIngredient(JsonElement element) {

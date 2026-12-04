@@ -3,7 +3,7 @@ package madoku.craft.java.core.essence;
 import madoku.craft.java.core.loot.LootFeatureAPIManager;
 import madoku.craft.java.core.module.MadokuModuleIds;
 import madoku.craft.java.core.module.MadokuModuleLifecycleManager;
-import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
+import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -44,7 +44,7 @@ public final class EssenceManager {
 	public static void initialize() {
 		if (initialized) return;
 		initialized = true;
-		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.INGREDIENTS).register(output -> output.accept(ESSENCE));
+		ItemGroupEvents.modifyEntriesEvent(CreativeModeTabs.INGREDIENTS).register(output -> output.accept(ESSENCE));
 		ServerLivingEntityEvents.AFTER_DEATH.register(EssenceManager::dropForPlayerAttributedKill);
 	}
 

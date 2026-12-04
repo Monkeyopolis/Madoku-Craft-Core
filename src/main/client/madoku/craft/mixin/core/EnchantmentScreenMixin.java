@@ -3,7 +3,7 @@ package madoku.craft.mixin.core;
 import madoku.craft.java.core.enchant.EnchantConfigAPIManager;
 import madoku.craft.java.core.enchant.EnchantTableAPIManager;
 import madoku.craft.mixin.inventory.AbstractContainerScreenAccessor;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.EnchantmentScreen;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.input.MouseButtonEvent;
@@ -56,8 +56,8 @@ public abstract class EnchantmentScreenMixin {
 		}
 	}
 
-	@Inject(method = "extractBackground(Lnet/minecraft/client/gui/GuiGraphicsExtractor;IIF)V", at = @At("TAIL"))
-	private void madokuCraft$drawInputSlotIcon(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick, CallbackInfo ci) {
+	@Inject(method = "renderBg(Lnet/minecraft/client/gui/GuiGraphics;FII)V", at = @At("TAIL"))
+	private void madokuCraft$drawInputSlotIcon(GuiGraphics graphics, float partialTick, int mouseX, int mouseY, CallbackInfo ci) {
 		if (!EnchantConfigAPIManager.isEnchantmentTableEnabled()) return;
 		EnchantmentScreen screen = (EnchantmentScreen) (Object) this;
 		if (!screen.getMenu().getSlot(0).getItem().isEmpty()) return;

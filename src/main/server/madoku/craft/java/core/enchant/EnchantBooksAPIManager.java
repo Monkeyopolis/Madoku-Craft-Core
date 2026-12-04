@@ -29,7 +29,6 @@ import net.minecraft.world.item.ArrowItem;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.ItemInstance;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.item.enchantment.Enchantment;
@@ -40,7 +39,7 @@ import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.BuiltInLootTables;
 import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.LootTable;
-import net.minecraft.world.level.storage.loot.entries.UniformContainerBase;
+import net.minecraft.world.level.storage.loot.entries.LootPoolSingletonContainer;
 import net.minecraft.world.level.storage.loot.entries.NestedLootTable;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import org.apache.commons.lang3.mutable.MutableFloat;
@@ -546,7 +545,7 @@ public final class EnchantBooksAPIManager {
 			? BooksConfigAPIManager.resolveAdjustment(definition.baseAdjustment, definition.levelAdjustment, resolvedLevel)
 			: 0.0D;
 		boolean inWaterOrRain = target != null && target.isInWaterOrRain();
-		boolean aquatic = target != null && target.typeHolder().is(EntityTypeTags.AQUATIC);
+		boolean aquatic = target != null && target.getType().is(EntityTypeTags.AQUATIC);
 		boolean vanillaWouldApply = aquatic;
 		boolean applied = compatible && inWaterOrRain && damage != null;
 		boolean vanillaBonusCancelled = compatible && (vanillaWouldApply || inWaterOrRain);
@@ -708,7 +707,7 @@ public final class EnchantBooksAPIManager {
 	}
 
 	private static Float readFloatTag(LivingEntity entity, String prefix) {
-		for (String tag : entity.entityTags()) {
+		for (String tag : entity.getTags()) {
 			if (!tag.startsWith(prefix)) {
 				continue;
 			}
@@ -723,7 +722,7 @@ public final class EnchantBooksAPIManager {
 	}
 
 	private static Long readLongTag(LivingEntity entity, String prefix) {
-		for (String tag : entity.entityTags()) {
+		for (String tag : entity.getTags()) {
 			if (!tag.startsWith(prefix)) {
 				continue;
 			}
@@ -738,7 +737,7 @@ public final class EnchantBooksAPIManager {
 	}
 
 	private static void removeTagsWithPrefix(LivingEntity entity, String prefix) {
-		for (String tag : new ArrayList<>(entity.entityTags())) {
+		for (String tag : new ArrayList<>(entity.getTags())) {
 			if (tag.startsWith(prefix)) {
 				entity.removeTag(tag);
 			}
@@ -872,7 +871,7 @@ public final class EnchantBooksAPIManager {
 		if (!BooksConfigAPIManager.shouldOverridePunch(enchantment)
 			|| source == null
 			|| source.getDirectEntity() == null
-			|| !source.getDirectEntity().typeHolder().is(EntityTypeTags.ARROWS)) return false;
+			|| !source.getDirectEntity().getType().is(EntityTypeTags.ARROWS)) return false;
 
 		EnchantmentDefinition definition = BooksConfigAPIManager.definition(BooksConfigAPIManager.PUNCH_ID);
 		boolean compatible = definition != null && definition.enabled
@@ -915,7 +914,7 @@ public final class EnchantBooksAPIManager {
 		LUCK_OF_THE_SEA_CONTEXT.remove();
 		if (params == null || !EnchantConfigAPIManager.areCustomEnchantmentsEnabled()) return;
 
-		ItemInstance toolInstance = params.contextMap().get(LootContextParams.TOOL);
+		ItemStack toolInstance = params.contextMap().getOptional(LootContextParams.TOOL);
 		ItemStack fishingRod = toolInstance instanceof ItemStack itemStack ? itemStack : ItemStack.EMPTY;
 		EnchantmentDefinition definition = BooksConfigAPIManager.definition(BooksConfigAPIManager.LUCK_OF_THE_SEA_ID);
 		int level = resolveLevel(fishingRod, BooksConfigAPIManager.LUCK_OF_THE_SEA_ID);
@@ -949,18 +948,17 @@ public final class EnchantBooksAPIManager {
 
 	/** Replaces only the Luck of the Sea portion of a fishing entry's vanilla quality calculation. */
 	public static int resolveConfiguredLuckOfTheSeaWeight(
-		UniformContainerBase entryOwner,
+		LootPoolSingletonContainer entryOwner,
 		float vanillaLuck,
 		int vanillaWeight
 	) {
 		LuckOfTheSeaContext context = LUCK_OF_THE_SEA_CONTEXT.get();
 		if (context == null || !(entryOwner instanceof NestedLootTable nestedLootTable)) return vanillaWeight;
 
-		Holder<LootTable> tableHolder = ((NestedLootTableAccessor) (Object) nestedLootTable).madokuCraft$getContents()
-			.stream()
-			.findFirst()
+		ResourceKey<LootTable> tableKey = ((NestedLootTableAccessor) (Object) nestedLootTable)
+			.madokuCraft$getContents()
+			.left()
 			.orElse(null);
-		ResourceKey<LootTable> tableKey = tableHolder == null ? null : tableHolder.unwrapKey().orElse(null);
 		if (tableKey == null) return vanillaWeight;
 
 		double configuredAdjustment;
@@ -1132,9 +1130,9 @@ public final class EnchantBooksAPIManager {
 			.orElse(false);
 		if (!fortune) return false;
 
-		ItemInstance toolInstance = lootContext == null
+		ItemStack toolInstance = lootContext == null
 			? null
-			: lootContext.getOptional(LootContextParams.TOOL);
+			: lootContext.getOptionalParameter(LootContextParams.TOOL);
 		ItemStack tool = toolInstance instanceof ItemStack itemStack ? itemStack : ItemStack.EMPTY;
 		RandomSource random = lootContext == null ? null : lootContext.getRandom();
 		return applyConfiguredFortuneRoll(tool, stack, random);
@@ -1188,9 +1186,9 @@ public final class EnchantBooksAPIManager {
 			.orElse(false);
 		if (!looting) return false;
 
-		ItemInstance toolInstance = lootContext == null
+		ItemStack toolInstance = lootContext == null
 			? null
-			: lootContext.getOptional(LootContextParams.TOOL);
+			: lootContext.getOptionalParameter(LootContextParams.TOOL);
 		ItemStack tool = toolInstance instanceof ItemStack itemStack ? itemStack : ItemStack.EMPTY;
 		RandomSource random = lootContext == null ? null : lootContext.getRandom();
 		return applyConfiguredLootingRoll(tool, stack, random);

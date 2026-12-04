@@ -15,7 +15,6 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.crafting.AbstractCookingRecipe;
 import net.minecraft.world.item.crafting.BlastingRecipe;
 import net.minecraft.world.item.crafting.CampfireCookingRecipe;
@@ -162,7 +161,7 @@ public final class RecipesAPIManager {
 		}
 		for (ItemStack extra : extras) {
 			if (extra != null && !extra.isEmpty() && !player.getInventory().add(extra)) {
-				player.drop(extra, false, net.minecraft.util.Prediction.SERVER_ONLY);
+				player.drop(extra, false);
 			}
 		}
 	}
@@ -521,21 +520,17 @@ public final class RecipesAPIManager {
 			return null;
 		}
 
-		ItemStack outputStack = source.assemble(new SingleRecipeInput(new ItemStack(inputItem)));
+		ItemStack outputStack = source.assemble(new SingleRecipeInput(new ItemStack(inputItem)), null);
 		if (outputStack == null || outputStack.isEmpty()) {
 			return null;
 		}
 
 		Ingredient ingredient = Ingredient.of(inputItem);
-		ItemStackTemplate result = ItemStackTemplate.fromNonEmptyStack(outputStack);
-		Recipe.CommonInfo commonInfo = new Recipe.CommonInfo(source.showNotification());
-		AbstractCookingRecipe.CookingBookInfo bookInfo = new AbstractCookingRecipe.CookingBookInfo(source.category(), source.group());
-
 		AbstractCookingRecipe created;
 		if (targetType == RecipeType.SMOKING) {
-			created = new SmokingRecipe(commonInfo, bookInfo, ingredient, result, source.experience(), source.cookingTime());
+			created = new SmokingRecipe(source.group(), source.category(), ingredient, outputStack, source.experience(), source.cookingTime());
 		} else if (targetType == RecipeType.BLASTING) {
-			created = new BlastingRecipe(commonInfo, bookInfo, ingredient, result, source.experience(), source.cookingTime());
+			created = new BlastingRecipe(source.group(), source.category(), ingredient, outputStack, source.experience(), source.cookingTime());
 		} else {
 			return null;
 		}
@@ -578,19 +573,17 @@ public final class RecipesAPIManager {
 		}
 
 		Ingredient ingredient = Ingredient.of(inputItem);
-		ItemStackTemplate result = new ItemStackTemplate(resultItem, 1);
-		Recipe.CommonInfo commonInfo = new Recipe.CommonInfo(template.showNotification());
-		AbstractCookingRecipe.CookingBookInfo bookInfo = new AbstractCookingRecipe.CookingBookInfo(template.category(), template.group());
+		ItemStack result = new ItemStack(resultItem, 1);
 
 		AbstractCookingRecipe created;
 		if (targetType == RecipeType.SMELTING) {
-			created = new SmeltingRecipe(commonInfo, bookInfo, ingredient, result, experience, Math.max(1, cookingTime));
+			created = new SmeltingRecipe(template.group(), template.category(), ingredient, result, experience, Math.max(1, cookingTime));
 		} else if (targetType == RecipeType.BLASTING) {
-			created = new BlastingRecipe(commonInfo, bookInfo, ingredient, result, experience, Math.max(1, cookingTime));
+			created = new BlastingRecipe(template.group(), template.category(), ingredient, result, experience, Math.max(1, cookingTime));
 		} else if (targetType == RecipeType.SMOKING) {
-			created = new SmokingRecipe(commonInfo, bookInfo, ingredient, result, experience, Math.max(1, cookingTime));
+			created = new SmokingRecipe(template.group(), template.category(), ingredient, result, experience, Math.max(1, cookingTime));
 		} else if (targetType == RecipeType.CAMPFIRE_COOKING) {
-			created = new CampfireCookingRecipe(commonInfo, bookInfo, ingredient, result, experience, Math.max(1, cookingTime));
+			created = new CampfireCookingRecipe(template.group(), template.category(), ingredient, result, experience, Math.max(1, cookingTime));
 		} else {
 			return null;
 		}
@@ -807,18 +800,18 @@ public final class RecipesAPIManager {
 	private static ItemStack resolveResultStack(Recipe<?> recipe) {
 		try {
 			if (recipe instanceof CraftingRecipe craftingRecipe) {
-				return craftingRecipe.assemble(CraftingInput.EMPTY);
+				return craftingRecipe.assemble(CraftingInput.EMPTY, null);
 			}
 			if (recipe instanceof SmithingRecipe smithingRecipe) {
 				ItemStack template = firstItemStackFromIngredient(smithingRecipe.templateIngredient().orElse(null));
 				ItemStack base = firstItemStackFromIngredient(smithingRecipe.baseIngredient());
 				ItemStack addition = firstItemStackFromIngredient(smithingRecipe.additionIngredient().orElse(null));
 				if (!base.isEmpty()) {
-					return smithingRecipe.assemble(new SmithingRecipeInput(template, base, addition));
+					return smithingRecipe.assemble(new SmithingRecipeInput(template, base, addition), null);
 				}
 			}
 			if (recipe instanceof SingleItemRecipe singleItemRecipe) {
-				return singleItemRecipe.assemble(new SingleRecipeInput(ItemStack.EMPTY));
+				return singleItemRecipe.assemble(new SingleRecipeInput(ItemStack.EMPTY), null);
 			}
 		} catch (RuntimeException ignored) {
 			// Keep fallback below.
@@ -927,10 +920,11 @@ public final class RecipesAPIManager {
 		}
 
 		ShapedRecipe created = new ShapedRecipe(
-			new Recipe.CommonInfo(template.showNotification()),
-			new CraftingRecipe.CraftingBookInfo(CraftingBookCategory.EQUIPMENT, ""),
+			"",
+			CraftingBookCategory.EQUIPMENT,
 			pattern,
-			new ItemStackTemplate(resultItem, configured.resultCount())
+			new ItemStack(resultItem, configured.resultCount()),
+			template.showNotification()
 		);
 		String recipeId = uniqueDerivedRecipeId(existingRecipeIds, "crafting", configured.path());
 		var identifier = net.minecraft.resources.Identifier.tryParse(recipeId);

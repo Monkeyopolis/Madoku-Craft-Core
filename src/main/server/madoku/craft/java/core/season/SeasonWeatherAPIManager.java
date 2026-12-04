@@ -10,7 +10,6 @@ import madoku.craft.java.core.time.TimeAPIManager;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.level.saveddata.WeatherData;
 
 import java.lang.reflect.Method;
 import java.util.IdentityHashMap;
@@ -275,13 +274,13 @@ public final class SeasonWeatherAPIManager {
 		int timer = Integer.MAX_VALUE;
 		for (ServerLevel level : server.getAllLevels()) {
 			if (!forceSync && lastAppliedLevelConditions.get(level) == condition) continue;
-			WeatherData weatherData = level.getWeatherData();
+			Object weatherData = invokeNoArg(level, "getWeatherData");
 			if (weatherData == null) continue;
-			weatherData.setClearWeatherTime(condition == WeatherCondition.CLEAR ? timer : 0);
-			weatherData.setRainTime(condition == WeatherCondition.CLEAR ? 0 : timer);
-			weatherData.setThunderTime(condition == WeatherCondition.THUNDERSTORM ? timer : 0);
-			weatherData.setRaining(condition.precipitating());
-			weatherData.setThundering(condition == WeatherCondition.THUNDERSTORM);
+			invokeWeatherSetter(weatherData, "setClearWeatherTime", new Class<?>[] { int.class }, new Object[] { condition == WeatherCondition.CLEAR ? timer : 0 });
+			invokeWeatherSetter(weatherData, "setRainTime", new Class<?>[] { int.class }, new Object[] { condition == WeatherCondition.CLEAR ? 0 : timer });
+			invokeWeatherSetter(weatherData, "setThunderTime", new Class<?>[] { int.class }, new Object[] { condition == WeatherCondition.THUNDERSTORM ? timer : 0 });
+			invokeWeatherSetter(weatherData, "setRaining", new Class<?>[] { boolean.class }, new Object[] { condition.precipitating() });
+			invokeWeatherSetter(weatherData, "setThundering", new Class<?>[] { boolean.class }, new Object[] { condition == WeatherCondition.THUNDERSTORM });
 			lastAppliedLevelConditions.put(level, condition);
 		}
 
@@ -301,6 +300,22 @@ public final class SeasonWeatherAPIManager {
 				condition.precipitating(),
 				condition == WeatherCondition.THUNDERSTORM);
 		} catch (ReflectiveOperationException | RuntimeException exception) {
+		}
+	}
+
+	private static Object invokeNoArg(Object target, String methodName) {
+		if (target == null) return null;
+		try { return target.getClass().getMethod(methodName).invoke(target); }
+		catch (ReflectiveOperationException | RuntimeException ignored) { return null; }
+	}
+
+	private static boolean invokeWeatherSetter(Object target, String methodName, Class<?>[] parameterTypes, Object[] values) {
+		try {
+			Method method = target.getClass().getMethod(methodName, parameterTypes);
+			method.invoke(target, values);
+			return true;
+		} catch (ReflectiveOperationException | RuntimeException ignored) {
+			return false;
 		}
 	}
 

@@ -19,8 +19,8 @@ public final class MenuPlaceholderScreen extends Screen {
 	protected void init() {
 		this.addRenderableOnly((guiGraphics, mouseX, mouseY, partialTick) -> {
 			guiGraphics.fill(RenderPipelines.GUI, 0, 0, this.width, this.height, 0x88000000);
-			guiGraphics.centeredText(this.font, this.title, this.width / 2, this.height / 2 - 10, 0xFFFFFFFF);
-			guiGraphics.centeredText(this.font, Component.translatable("menu.madoku-craft.not_configured"), this.width / 2, this.height / 2 + 5, 0xFFCCCCCC);
+			guiGraphics.drawCenteredString(this.font, this.title, this.width / 2, this.height / 2 - 10, 0xFFFFFFFF);
+			guiGraphics.drawCenteredString(this.font, Component.translatable("menu.madoku-craft.not_configured"), this.width / 2, this.height / 2 + 5, 0xFFCCCCCC);
 		});
 	}
 }

@@ -37,37 +37,41 @@ public abstract class BlockPlayerDestroyDropContextMixin {
 	}
 
 	@Inject(
-		method = "playerDestroy(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/server/level/ServerPlayer;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/block/entity/BlockEntity;Lnet/minecraft/world/item/ItemStack;)V",
+		method = "playerDestroy(Lnet/minecraft/world/level/Level;Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/block/entity/BlockEntity;Lnet/minecraft/world/item/ItemStack;)V",
 		at = @At("HEAD")
 	)
 	private void madokuCraft$beginPlayerDestroyDropContext(
-		ServerLevel serverLevel,
-		ServerPlayer serverPlayer,
+		Level level,
+		Player player,
 		BlockPos pos,
 		BlockState state,
 		BlockEntity blockEntity,
 		ItemStack tool,
 		CallbackInfo ci
 	) {
-		BlockDropContextAPIManager.begin(serverLevel, serverPlayer, pos, state, blockEntity);
+		if (level instanceof ServerLevel serverLevel && player instanceof ServerPlayer serverPlayer) {
+			BlockDropContextAPIManager.begin(serverLevel, serverPlayer, pos, state, blockEntity);
+		}
 	}
 
 	@Inject(
-		method = "playerDestroy(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/server/level/ServerPlayer;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/block/entity/BlockEntity;Lnet/minecraft/world/item/ItemStack;)V",
+		method = "playerDestroy(Lnet/minecraft/world/level/Level;Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/block/entity/BlockEntity;Lnet/minecraft/world/item/ItemStack;)V",
 		at = @At("RETURN")
 	)
 	private void madokuCraft$endPlayerDestroyDropContext(
-		ServerLevel serverLevel,
-		ServerPlayer serverPlayer,
+		Level level,
+		Player player,
 		BlockPos pos,
 		BlockState state,
 		BlockEntity blockEntity,
 		ItemStack tool,
 		CallbackInfo ci
 	) {
-		BlockDropContextAPIManager.end();
-		ChunkDataAPIManager.removePlayerPlacedBlock(serverLevel, pos);
-		ChunkDataAPIManager.removePlayerModifiedContainer(serverLevel, pos);
+		if (level instanceof ServerLevel serverLevel && player instanceof ServerPlayer) {
+			BlockDropContextAPIManager.end();
+			ChunkDataAPIManager.removePlayerPlacedBlock(serverLevel, pos);
+			ChunkDataAPIManager.removePlayerModifiedContainer(serverLevel, pos);
+		}
 	}
 }
 

@@ -1,11 +1,9 @@
 package madoku.craft.java.core.time;
 
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.attribute.BedRule;
-import net.minecraft.world.clock.ClockTimeMarker;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 
@@ -17,6 +15,7 @@ public final class MadokuTimeProvider implements TimeProvider {
 	@Override public void onServerStopping(MinecraftServer server) { MadokuTimeManager.onServerStopping(server); }
 	@Override public void update(MinecraftServer server) { MadokuTimeManager.update(server); }
 	@Override public float resolveWorldClockRate(MinecraftServer server) { return MadokuTimeManager.resolveWorldClockRate(server); }
+	@Override public long resolveNextWorldTime(ServerLevel level, long vanillaNextDayTime) { return MadokuTimeManager.resolveNextWorldTime(level, vanillaNextDayTime); }
 	@Override public long getElapsedGameplayTicks() { return MadokuTimeManager.getElapsedGameplayTicks(); }
 	@Override public long getGameplayTickDelta() { return MadokuTimeManager.getGameplayTickDelta(); }
 	@Override public long getElapsedWorldTimeTicks() { return MadokuTimeManager.getElapsedWorldTimeTicks(); }
@@ -39,7 +38,7 @@ public final class MadokuTimeProvider implements TimeProvider {
 	@Override public int getTotalMinutes(long absoluteDayTime) { return MadokuTimeManager.getTotalMinutes(absoluteDayTime); }
 	@Override public int getClockHour(long absoluteDayTime) { return MadokuTimeManager.getClockHour(absoluteDayTime); }
 	@Override public long resolveClockHourToMinecraftTimeTicks(int clockHour) { return MadokuTimeManager.resolveClockHourToMinecraftTimeTicks(clockHour); }
-	@Override public long resolveConfiguredTimeMarkerTicks(ResourceKey<ClockTimeMarker> markerKey) { return MadokuTimeManager.resolveConfiguredTimeMarkerTicks(markerKey); }
+	@Override public long resolveConfiguredTimeMarkerTicks(Object markerKey) { return MadokuTimeManager.resolveConfiguredTimeMarkerTicks(markerKey); }
 	@Override public int getCycleMinutes(long absoluteDayTime) { return MadokuTimeManager.getCycleMinutes(absoluteDayTime); }
 	@Override public void broadcastWorldTimeNow(MinecraftServer server) { MadokuTimeManager.broadcastWorldTimeNow(server); }
 	@Override public void broadcastWorldTimeIfChanged(MinecraftServer server) { MadokuTimeManager.broadcastWorldTimeIfChanged(server); }

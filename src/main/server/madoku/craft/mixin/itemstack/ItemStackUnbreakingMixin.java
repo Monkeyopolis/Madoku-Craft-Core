@@ -3,7 +3,7 @@ package madoku.craft.mixin.itemstack;
 import madoku.craft.java.core.enchant.EnchantBooksAPIManager;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.core.component.PatchedDataComponentMap;
+import net.minecraft.core.component.DataComponentPatch;
 import net.minecraft.core.Holder;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -17,13 +17,13 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(ItemStack.class)
 public abstract class ItemStackUnbreakingMixin {
 	@Inject(
-		method = "<init>(Lnet/minecraft/core/Holder;ILnet/minecraft/core/component/PatchedDataComponentMap;)V",
+		method = "<init>(Lnet/minecraft/core/Holder;ILnet/minecraft/core/component/DataComponentPatch;)V",
 		at = @At("RETURN")
 	)
 	private void madokuCraft$reconcileUnbreakingOnConstruction(
 		Holder<Item> item,
 		int count,
-		PatchedDataComponentMap components,
+		DataComponentPatch components,
 		CallbackInfo callbackInfo
 	) {
 		EnchantBooksAPIManager.reconcileConfiguredUnbreaking((ItemStack) (Object) this);

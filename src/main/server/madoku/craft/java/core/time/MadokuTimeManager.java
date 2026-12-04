@@ -2,11 +2,9 @@ package madoku.craft.java.core.time;
 
 import madoku.craft.java.core.sync.SyncWorldAPIManager;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.clock.ClockTimeMarker;
 
 /** Runtime API subsystem orchestrating the time runtime, sleep, and time configuration groups. */
 public final class MadokuTimeManager {
@@ -52,6 +50,10 @@ public final class MadokuTimeManager {
 
 	public static float resolveWorldClockRate(MinecraftServer server) {
 		return TimeClockManager.resolveWorldClockRate(server);
+	}
+
+	public static long resolveNextWorldTime(ServerLevel level, long vanillaNextDayTime) {
+		return TimeClockManager.resolveNextWorldTime(level, vanillaNextDayTime);
 	}
 
 	public static long getElapsedGameplayTicks() {
@@ -142,7 +144,7 @@ public final class MadokuTimeManager {
 		return TimeClockManager.resolveClockHourToMinecraftTimeTicks(clockHour);
 	}
 
-	public static long resolveConfiguredTimeMarkerTicks(ResourceKey<ClockTimeMarker> markerKey) {
+	public static long resolveConfiguredTimeMarkerTicks(Object markerKey) {
 		return TimeClockManager.resolveConfiguredTimeMarkerTicks(markerKey);
 	}
 
@@ -200,7 +202,7 @@ public final class MadokuTimeManager {
 			return null;
 		}
 
-		long dayTime = server.overworld().getOverworldClockTime();
+		long dayTime = server.overworld().getDayTime();
 		long day = getDay(dayTime);
 		int totalMinutes = getTotalMinutes(dayTime);
 		return new TimePayloadAPIManager(day, totalMinutes / 60, totalMinutes % 60);

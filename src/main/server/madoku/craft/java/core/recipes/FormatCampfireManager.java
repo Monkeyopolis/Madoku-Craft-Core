@@ -3,7 +3,7 @@ package madoku.craft.java.core.recipes;
 import com.google.gson.JsonObject;
 
 import madoku.craft.java.core.json.JSONFormatAPIManager;
-import net.minecraft.world.item.ItemStackTemplate;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.CampfireCookingRecipe;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.Recipe;
@@ -21,10 +21,9 @@ public final class FormatCampfireManager {
 		if (!(recipe instanceof SingleItemRecipe single)) return null;
 		Ingredient input = RecipesFormatManager.readIngredient(root.get(RecipesConfigManager.FIELD_INPUT));
 		if (input == null || input.isEmpty()) input = single.input();
-		ItemStackTemplate result = RecipesFormatManager.buildResultTemplate(root, resultItemId, resultCount);
+		ItemStack result = RecipesFormatManager.buildResultTemplate(root, resultItemId, resultCount);
 		if (input == null || input.isEmpty() || result == null) return null;
-		return new CampfireCookingRecipe(new Recipe.CommonInfo(recipe.showNotification()),
-			new net.minecraft.world.item.crafting.AbstractCookingRecipe.CookingBookInfo(recipe.category(), RecipesFormatManager.readRecipeGroup(root, recipe.group())),
+		return new CampfireCookingRecipe(RecipesFormatManager.readRecipeGroup(root, recipe.group()), recipe.category(),
 			input, result, recipe.experience(), recipe.cookingTime());
 	}
 

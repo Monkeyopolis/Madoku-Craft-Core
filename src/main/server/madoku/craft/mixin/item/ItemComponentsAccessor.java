@@ -1,13 +1,16 @@
 package madoku.craft.mixin.item;
 
 import net.minecraft.core.component.DataComponentMap;
-import net.minecraft.core.Holder;
+import net.minecraft.world.item.Item;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.gen.Invoker;
+import org.spongepowered.asm.mixin.Mutable;
+import org.spongepowered.asm.mixin.Final;
 
-@Mixin(Holder.Reference.class)
+@Mixin(Item.class)
 public interface ItemComponentsAccessor {
-	@Invoker("bindComponents")
+	@Mutable
+	@Final
+	@org.spongepowered.asm.mixin.gen.Accessor("components")
 	void madokuCraft$bindComponents(DataComponentMap components);
 }
 

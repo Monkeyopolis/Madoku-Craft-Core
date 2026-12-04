@@ -3,7 +3,7 @@ package madoku.craft.java.core.recipes;
 import com.google.gson.JsonObject;
 
 import madoku.craft.java.core.json.JSONFormatAPIManager;
-import net.minecraft.world.item.ItemStackTemplate;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.StonecutterRecipe;
@@ -19,9 +19,9 @@ public final class FormatStonecuttingManager {
 	static Recipe<?> buildOverride(JsonObject root, StonecutterRecipe recipe, String resultItemId, int resultCount) {
 		Ingredient input = RecipesFormatManager.readIngredient(root.get(RecipesConfigManager.FIELD_INPUT));
 		if (input == null || input.isEmpty()) input = recipe.input();
-		ItemStackTemplate result = RecipesFormatManager.buildResultTemplate(root, resultItemId, resultCount);
+		ItemStack result = RecipesFormatManager.buildResultTemplate(root, resultItemId, resultCount);
 		if (input == null || input.isEmpty() || result == null) return null;
-		return new StonecutterRecipe(new Recipe.CommonInfo(recipe.showNotification()), input, result);
+		return new StonecutterRecipe(RecipesFormatManager.readRecipeGroup(root, recipe.group()), input, result);
 	}
 
 	static void writeDefaults(JSONFormatAPIManager.ObjectBuilder root, StonecutterRecipe recipe) {

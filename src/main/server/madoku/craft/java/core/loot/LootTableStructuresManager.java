@@ -515,7 +515,8 @@ public final class LootTableStructuresManager {
 
 		try {
 			ItemStack result = new ItemStack(item, 1);
-			LootItemFunction mapFunction = ExplorationMapFunction.makeExplorationMap(resolved.destination())
+			LootItemFunction mapFunction = ExplorationMapFunction.makeExplorationMap()
+				.setDestination(specification.destinationTagKey())
 				.setMapDecoration(resolved.decoration())
 				.build();
 			result = mapFunction.apply(result, lootContext);
@@ -547,9 +548,11 @@ public final class LootTableStructuresManager {
 
 		try {
 			HolderSet.Named<Structure> destination = lootContext.getResolver()
+				.lookupOrThrow(Registries.STRUCTURE)
 				.get(specification.destinationTagKey())
 				.orElse(null);
 			Holder<MapDecorationType> decoration = lootContext.getResolver()
+				.lookupOrThrow(Registries.MAP_DECORATION_TYPE)
 				.get(specification.decorationKey())
 				.orElse(null);
 			if (destination == null || destination.size() == 0 || decoration == null) {

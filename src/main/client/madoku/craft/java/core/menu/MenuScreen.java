@@ -1,7 +1,7 @@
 package madoku.craft.java.core.menu;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.player.AbstractClientPlayer;
@@ -98,7 +98,7 @@ public final class MenuScreen extends Screen {
 		return super.mouseClicked(event, doubleClick);
 	}
 
-	private void renderMenu(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY) {
+	private void renderMenu(GuiGraphics guiGraphics, int mouseX, int mouseY) {
 		guiGraphics.fill(RenderPipelines.GUI, 0, 0, this.width, this.height, 0x88000000);
 
 		List<MenuEntry> entries = MenuAPIManager.entries();
@@ -170,7 +170,7 @@ public final class MenuScreen extends Screen {
 		}
 	}
 
-	private void drawPlayerFace(GuiGraphicsExtractor guiGraphics, AbstractClientPlayer player, int x, int y) {
+	private void drawPlayerFace(GuiGraphics guiGraphics, AbstractClientPlayer player, int x, int y) {
 		Identifier skinTexture = player.getSkin().body().texturePath();
 		guiGraphics.pose().pushMatrix();
 		guiGraphics.pose().translate(x, y);
@@ -215,17 +215,17 @@ public final class MenuScreen extends Screen {
 		return Math.round(this.font.lineHeight * scale);
 	}
 
-	private void drawScaledCenteredText(GuiGraphicsExtractor guiGraphics, String text, int centerX, int y, float scale, int color) {
+	private void drawScaledCenteredText(GuiGraphics guiGraphics, String text, int centerX, int y, float scale, int color) {
 		if (text == null || text.isEmpty()) return;
 		int startX = Math.round(centerX - (this.font.width(text) * scale / 2.0F));
 		drawScaledLeftText(guiGraphics, text, startX, y, scale, color);
 	}
 
-	private void drawScaledLeftText(GuiGraphicsExtractor guiGraphics, String text, int x, int y, float scale, int color) {
+	private void drawScaledLeftText(GuiGraphics guiGraphics, String text, int x, int y, float scale, int color) {
 		if (text == null || text.isEmpty()) return;
 		guiGraphics.pose().pushMatrix();
 		guiGraphics.pose().scale(scale, scale);
-		guiGraphics.text(this.font, text, Math.round(x / scale), Math.round(y / scale), color, false);
+		guiGraphics.drawString(this.font, text, Math.round(x / scale), Math.round(y / scale), color, false);
 		guiGraphics.pose().popMatrix();
 	}
 

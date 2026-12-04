@@ -181,7 +181,9 @@ public final class ChunkAPIManager {
 		if (cached != null && cached.lastLiveProbeTick == currentTick) {
 			return cached.status.isOrAfter(FullChunkStatus.ENTITY_TICKING);
 		}
-		boolean entityTicking = level.areEntitiesActuallyLoadedAndTicking(ChunkPos.unpack(packedChunk));
+		boolean entityTicking = level.areEntitiesActuallyLoadedAndTicking(
+			new ChunkPos(ChunkPos.getX(packedChunk), ChunkPos.getZ(packedChunk))
+		);
 		boolean blockTicking = entityTicking || level.getChunkSource().isPositionTicking(packedChunk);
 		updateLiveChunkStatus(
 			levelId,

@@ -39,7 +39,7 @@ public final class MenuManager {
 	}
 
 	public static void open(Minecraft client) {
-		if (client == null || client.player == null || client.gui.screen() != null || ENTRIES.isEmpty()) return;
+		if (client == null || client.player == null || client.screen != null || ENTRIES.isEmpty()) return;
 		client.setScreenAndShow(new MenuScreen());
 	}
 
@@ -66,7 +66,7 @@ public final class MenuManager {
 
 	private static void handleClientTick(Minecraft client) {
 		if (client == null || client.player == null) return;
-		if (openMenuKey != null && openMenuKey.consumeClick() && client.gui.screen() == null) open(client);
+		if (openMenuKey != null && openMenuKey.consumeClick() && client.screen == null) open(client);
 	}
 
 }

@@ -9,8 +9,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.attribute.BedRule;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.AbstractBedBlock;
-import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.util.Unit;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -30,8 +28,6 @@ public abstract class ServerPlayerSleepTimeMixin {
 	private boolean madoku$applyConfiguredSleepTime(
 		BedRule bedRule,
 		Level level,
-		AbstractBedBlock bedBlock,
-		BlockState bedState,
 		BedRule bedRuleArgument,
 		BlockPos sleepingPos
 	) {
@@ -44,8 +40,6 @@ public abstract class ServerPlayerSleepTimeMixin {
 		at = @At("RETURN")
 	)
 	private void madoku$recordSleepStart(
-		AbstractBedBlock bedBlock,
-		BlockState bedState,
 		BedRule bedRule,
 		BlockPos sleepingPos,
 		CallbackInfoReturnable<Either<Player.BedSleepingProblem, Unit>> cir
@@ -65,9 +59,6 @@ public abstract class ServerPlayerSleepTimeMixin {
 		cancellable = true
 	)
 	private void madoku$replaceNightOnlySleepMessage(
-		AbstractBedBlock bedBlock,
-		BlockState bedState,
-		BedRule bedRule,
 		BlockPos sleepingPos,
 		CallbackInfoReturnable<Either<Player.BedSleepingProblem, Unit>> cir
 	) {

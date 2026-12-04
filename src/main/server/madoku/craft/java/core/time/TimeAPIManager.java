@@ -1,11 +1,9 @@
 package madoku.craft.java.core.time;
 
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.attribute.BedRule;
-import net.minecraft.world.clock.ClockTimeMarker;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 
@@ -30,6 +28,7 @@ public final class TimeAPIManager {
 	public static void onServerStopping(MinecraftServer server) { provider.onServerStopping(server); }
 	public static void update(MinecraftServer server) { provider.update(server); }
 	public static float resolveWorldClockRate(MinecraftServer server) { return provider.resolveWorldClockRate(server); }
+	public static long resolveNextWorldTime(ServerLevel level, long vanillaNextDayTime) { return provider.resolveNextWorldTime(level, vanillaNextDayTime); }
 	public static long getElapsedGameplayTicks() { return provider.getElapsedGameplayTicks(); }
 	public static long getGameplayTickDelta() { return provider.getGameplayTickDelta(); }
 	public static long getElapsedWorldTimeTicks() { return provider.getElapsedWorldTimeTicks(); }
@@ -52,7 +51,7 @@ public final class TimeAPIManager {
 	public static int getTotalMinutes(long absoluteDayTime) { return provider.getTotalMinutes(absoluteDayTime); }
 	public static int getClockHour(long absoluteDayTime) { return provider.getClockHour(absoluteDayTime); }
 	public static long resolveClockHourToMinecraftTimeTicks(int clockHour) { return provider.resolveClockHourToMinecraftTimeTicks(clockHour); }
-	public static long resolveConfiguredTimeMarkerTicks(ResourceKey<ClockTimeMarker> markerKey) { return provider.resolveConfiguredTimeMarkerTicks(markerKey); }
+	public static long resolveConfiguredTimeMarkerTicks(Object markerKey) { return provider.resolveConfiguredTimeMarkerTicks(markerKey); }
 	public static int getCycleMinutes(long absoluteDayTime) { return provider.getCycleMinutes(absoluteDayTime); }
 	public static void broadcastWorldTimeNow(MinecraftServer server) { provider.broadcastWorldTimeNow(server); }
 	public static void broadcastWorldTimeIfChanged(MinecraftServer server) { provider.broadcastWorldTimeIfChanged(server); }

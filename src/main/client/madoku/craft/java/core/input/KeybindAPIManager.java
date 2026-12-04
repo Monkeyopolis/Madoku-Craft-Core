@@ -3,7 +3,7 @@ package madoku.craft.java.core.input;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
+import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.resources.Identifier;
 
@@ -25,7 +25,7 @@ public final class KeybindAPIManager {
 		if (existing != null) return existing;
 
 		KeyMapping mapping = new KeyMapping(translationKey, defaultKeyCode, madokuCraftCategory());
-		KeyMappingHelper.registerKeyMapping(mapping);
+		KeyBindingHelper.registerKeyBinding(mapping);
 		KEYBINDS.put(id, mapping);
 		return mapping;
 	}

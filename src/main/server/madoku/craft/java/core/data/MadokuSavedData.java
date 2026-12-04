@@ -35,8 +35,9 @@ public final class MadokuSavedData extends SavedData {
 
 	public static net.minecraft.world.level.saveddata.SavedDataType<MadokuSavedData> type(
 		net.minecraft.resources.Identifier id) {
+		String fileKey = id == null ? "madoku-craft_data" : id.toString().replace(':', '_');
 		return new net.minecraft.world.level.saveddata.SavedDataType<>(
-			id,
+			fileKey,
 			MadokuSavedData::new,
 			CODEC,
 			DataFixTypes.SAVED_DATA_COMMAND_STORAGE

@@ -1,7 +1,7 @@
 package madoku.craft.java.core.menu;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.renderer.RenderPipelines;
@@ -172,7 +172,7 @@ public final class LevelsMenuScreen extends Screen {
 		return true;
 	}
 
-	private void renderMenu(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY) {
+	private void renderMenu(GuiGraphics guiGraphics, int mouseX, int mouseY) {
 		guiGraphics.fill(RenderPipelines.GUI, 0, 0, this.width, this.height, 0x88000000);
 
 		LevelsMenuProvider.Snapshot snapshot = LevelsMenuAPIManager.snapshot();
@@ -447,33 +447,33 @@ public final class LevelsMenuScreen extends Screen {
 		return panelX + panelWidth(snapshot) - EXIT_RIGHT_INSET - EXIT_SIZE;
 	}
 
-	private void drawScaledLeftText(GuiGraphicsExtractor guiGraphics, String text, int x, int y, float scale, int color) {
+	private void drawScaledLeftText(GuiGraphics guiGraphics, String text, int x, int y, float scale, int color) {
 		if (text == null || text.isEmpty()) return;
 		guiGraphics.pose().pushMatrix();
 		guiGraphics.pose().scale(scale, scale);
-		guiGraphics.text(this.font, text, Math.round(x / scale), Math.round(y / scale), color, false);
+		guiGraphics.drawString(this.font, text, Math.round(x / scale), Math.round(y / scale), color, false);
 		guiGraphics.pose().popMatrix();
 	}
 
-	private void drawScaledRightText(GuiGraphicsExtractor guiGraphics, String text, int rightX, int y, float scale, int color) {
+	private void drawScaledRightText(GuiGraphics guiGraphics, String text, int rightX, int y, float scale, int color) {
 		if (text == null || text.isEmpty()) return;
 		guiGraphics.pose().pushMatrix();
 		guiGraphics.pose().scale(scale, scale);
 		int sourceRightX = (int) Math.ceil(rightX / scale);
-		guiGraphics.text(this.font, text, sourceRightX - this.font.width(text), Math.round(y / scale), color, false);
+		guiGraphics.drawString(this.font, text, sourceRightX - this.font.width(text), Math.round(y / scale), color, false);
 		guiGraphics.pose().popMatrix();
 	}
 
-	private void drawScaledCenteredText(GuiGraphicsExtractor guiGraphics, String text, int centerX, int y, float scale, int color) {
+	private void drawScaledCenteredText(GuiGraphics guiGraphics, String text, int centerX, int y, float scale, int color) {
 		if (text == null || text.isEmpty()) return;
 		guiGraphics.pose().pushMatrix();
 		guiGraphics.pose().scale(scale, scale);
 		int sourceCenterX = Math.round(centerX / scale);
-		guiGraphics.text(this.font, text, Math.round(sourceCenterX - this.font.width(text) / 2.0F), Math.round(y / scale), color, false);
+		guiGraphics.drawString(this.font, text, Math.round(sourceCenterX - this.font.width(text) / 2.0F), Math.round(y / scale), color, false);
 		guiGraphics.pose().popMatrix();
 	}
 
-	private void drawCenteredExperienceText(GuiGraphicsExtractor guiGraphics, String text, int centerX, int y, float scale, int color) {
+	private void drawCenteredExperienceText(GuiGraphics guiGraphics, String text, int centerX, int y, float scale, int color) {
 		if (text == null || text.isEmpty()) return;
 		int slashIndex = text.indexOf('/');
 		if (slashIndex < 0) {
@@ -490,9 +490,9 @@ public final class LevelsMenuScreen extends Screen {
 		int spaceWidth = this.font.width(" ");
 		int slashX = Math.round(sourceCenterX - slashWidth / 2.0F);
 		int sourceY = Math.round(y / scale);
-		guiGraphics.text(this.font, currentText, slashX - spaceWidth - this.font.width(currentText), sourceY, color, false);
-		guiGraphics.text(this.font, "/", slashX, sourceY, color, false);
-		guiGraphics.text(this.font, requiredText, slashX + slashWidth + spaceWidth, sourceY, color, false);
+		guiGraphics.drawString(this.font, currentText, slashX - spaceWidth - this.font.width(currentText), sourceY, color, false);
+		guiGraphics.drawString(this.font, "/", slashX, sourceY, color, false);
+		guiGraphics.drawString(this.font, requiredText, slashX + slashWidth + spaceWidth, sourceY, color, false);
 		guiGraphics.pose().popMatrix();
 	}
 

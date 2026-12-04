@@ -4,7 +4,7 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 
 import madoku.craft.java.core.json.JSONFormatAPIManager;
-import net.minecraft.world.item.ItemStackTemplate;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.CraftingRecipe;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.ShapedRecipe;
@@ -56,11 +56,10 @@ public final class FormatCraftingManager {
 		ShapedRecipePattern pattern;
 		try { pattern = ShapedRecipePattern.of(key, normalizedRows); }
 		catch (RuntimeException exception) { return null; }
-		ItemStackTemplate result = RecipesFormatManager.buildResultTemplate(root, resultItemId, resultCount);
+		ItemStack result = RecipesFormatManager.buildResultTemplate(root, resultItemId, resultCount);
 		if (result == null) return null;
 		return new ShapedRecipe(
-			new Recipe.CommonInfo(recipe.showNotification()),
-			new CraftingRecipe.CraftingBookInfo(recipe.category(), RecipesFormatManager.readRecipeGroup(root, recipe.group())), pattern, result
+			RecipesFormatManager.readRecipeGroup(root, recipe.group()), recipe.category(), pattern, result, recipe.showNotification()
 		);
 	}
 
@@ -68,11 +67,10 @@ public final class FormatCraftingManager {
 		List<Ingredient> ingredients = RecipesFormatManager.readIngredientList(root.get(RecipesConfigManager.FIELD_INGREDIENTS));
 		if (ingredients.isEmpty()) ingredients = RecipesFormatManager.readDefaultCraftingIngredients(recipe);
 		if (ingredients.isEmpty()) return null;
-		ItemStackTemplate result = RecipesFormatManager.buildResultTemplate(root, resultItemId, resultCount);
+		ItemStack result = RecipesFormatManager.buildResultTemplate(root, resultItemId, resultCount);
 		if (result == null) return null;
 		return new ShapelessRecipe(
-			new Recipe.CommonInfo(recipe.showNotification()),
-			new CraftingRecipe.CraftingBookInfo(recipe.category(), RecipesFormatManager.readRecipeGroup(root, recipe.group())), result, List.copyOf(ingredients)
+			RecipesFormatManager.readRecipeGroup(root, recipe.group()), recipe.category(), result, List.copyOf(ingredients)
 		);
 	}
 

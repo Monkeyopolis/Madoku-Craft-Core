@@ -139,7 +139,7 @@ public final class HelperProjectileAPIManager {
 
 	public static boolean isManagedHomingProjectile(AbstractArrow projectile) {
 		return projectile != null
-			&& (HOMING_PROJECTILES.containsKey(projectile.getUUID()) || projectile.entityTags().contains(HOMING_PROJECTILE_TAG));
+			&& (HOMING_PROJECTILES.containsKey(projectile.getUUID()) || projectile.getTags().contains(HOMING_PROJECTILE_TAG));
 	}
 
 	public static void clearInvulnerabilityBypass(AbstractArrow projectile) {

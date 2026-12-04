@@ -3,7 +3,7 @@ package madoku.craft.java.core.recipes;
 import com.google.gson.JsonObject;
 
 import madoku.craft.java.core.json.JSONFormatAPIManager;
-import net.minecraft.world.item.ItemStackTemplate;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.SmithingRecipe;
@@ -28,11 +28,13 @@ public final class FormatSmithingManager {
 		if (template.isEmpty()) template = recipe.templateIngredient();
 		Optional<Ingredient> addition = RecipesFormatManager.readOptionalIngredient(root.get(RecipesConfigManager.FIELD_ADDITION));
 		if (addition.isEmpty()) addition = recipe.additionIngredient();
-		Recipe.CommonInfo commonInfo = new Recipe.CommonInfo(recipe.showNotification());
 		if (recipe instanceof SmithingTransformRecipe) {
-			ItemStackTemplate result = RecipesFormatManager.buildResultTemplate(root, resultItemId, resultCount);
+			ItemStack result = RecipesFormatManager.buildResultTemplate(root, resultItemId, resultCount);
 			if (result == null) return null;
-			return new SmithingTransformRecipe(commonInfo, template, base, addition, result);
+			return new SmithingTransformRecipe(template, base, addition,
+				new net.minecraft.world.item.crafting.TransmuteResult(
+					result.getItemHolder(), result.getCount(), result.getComponentsPatch()
+				));
 		}
 		if (recipe instanceof SmithingTrimRecipe trim) {
 			if (template.isEmpty() || addition.isEmpty()) return null;
@@ -41,7 +43,7 @@ public final class FormatSmithingManager {
 			@SuppressWarnings("unchecked")
 			net.minecraft.core.Holder<net.minecraft.world.item.equipment.trim.TrimPattern> pattern =
 				(net.minecraft.core.Holder<net.minecraft.world.item.equipment.trim.TrimPattern>) holder;
-			return new SmithingTrimRecipe(commonInfo, template.get(), base, addition.get(), pattern);
+			return new SmithingTrimRecipe(template.get(), base, addition.get(), pattern);
 		}
 		return null;
 	}
