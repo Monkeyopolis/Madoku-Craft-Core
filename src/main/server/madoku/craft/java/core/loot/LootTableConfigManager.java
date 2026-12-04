@@ -21,6 +21,12 @@ public final class LootTableConfigManager {
 	public static final String FIELD_ENTRIES = "entries";
 	public static final String FIELD_ITEM = "item";
 	public static final String FIELD_BLOCK = "block";
+	public static final String FIELD_ENTRY_TYPE = "type";
+	public static final String FIELD_EXPLORATION_MAP = "exploration-map";
+	public static final String FIELD_DESTINATION_TAG = "destination-tag";
+	public static final String FIELD_DECORATION = "decoration";
+	public static final String FIELD_NAME = "name";
+	public static final String FIELD_EXCLUDED_BIOME = "excluded-biome";
 	public static final String FIELD_ITEM_RARITY = "item-rarity";
 	public static final String FIELD_MIN_COUNT = "min-count";
 	public static final String FIELD_MAX_COUNT = "max-count";

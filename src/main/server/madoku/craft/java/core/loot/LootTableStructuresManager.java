@@ -9,18 +9,35 @@ import madoku.craft.java.core.json.JSONFormatAPIManager;
 import madoku.craft.java.core.json.JSONAPIManager;
 import madoku.craft.java.core.rarity.RarityAPIManager;
 import madoku.craft.java.core.rarity.RarityAPIManager.Tier;
+import net.minecraft.core.Holder;
+import net.minecraft.core.HolderSet;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.TagKey;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.Container;
+import net.minecraft.world.RandomizableContainer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.levelgen.structure.Structure;
+import net.minecraft.world.level.saveddata.maps.MapDecorationType;
 import net.minecraft.world.level.storage.loot.LootContext;
+import net.minecraft.world.level.storage.loot.LootParams;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.level.storage.loot.LootTable;
+import net.minecraft.world.level.storage.loot.functions.ExplorationMapFunction;
+import net.minecraft.world.level.storage.loot.functions.LootItemFunction;
+import net.minecraft.world.level.storage.loot.functions.SetNameFunction;
+import net.minecraft.world.phys.Vec3;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -44,8 +61,11 @@ public final class LootTableStructuresManager {
 	private static final String LOOT_CONFIG_ROOT_FOLDER_NAME = LootTableAPIManager.CONFIG_ROOT_FOLDER_NAME;
 	private static final String LOOT_CONFIG_SETTINGS_FILE_NAME = "madoku-loot-tables";
 	private static final String LOOT_CONFIG_TABLES_FOLDER_NAME = "madoku-structures";
+	private static final String LOOT_CONFIG_CHEST_TABLES_FOLDER_NAME = "chests";
+	private static final String LOOT_CONFIG_BARREL_TABLES_FOLDER_NAME = "barrels";
 	private static final String STRUCTURE_CHEST_NAMESPACE = "minecraft";
 	private static final String STRUCTURE_CHEST_PREFIX = "minecraft:structure_chests/";
+	private static final String STRUCTURE_BARREL_PREFIX = "minecraft:structure_barrels/";
 	private static final String GROUP_TAG_MADOKU_PETS = "madoku-pets";
 	private static final String GROUP_TAG_MADOKU_LUCK = "madoku-luck";
 	private static final String GROUP_TAG_MADOKU_RARITY = "madoku-rarity";
@@ -89,10 +109,33 @@ public final class LootTableStructuresManager {
 		if (managed == null) {
 			return false;
 		}
-
 		RandomSource random = createRandom(level, lootTableSeed);
-		List<ItemStack> generated = rollManagedLootTable(managed, random, player, activeSettings);
-		fillContainer(container, generated, random);
+		BlockPos containerPos = container instanceof RandomizableContainer randomizable
+			? randomizable.getBlockPos()
+			: null;
+		LootParams.Builder paramsBuilder = new LootParams.Builder(level)
+			.withParameter(
+				LootContextParams.ORIGIN,
+				containerPos == null ? Vec3.ZERO : Vec3.atCenterOf(containerPos)
+			);
+		if (player != null) {
+			paramsBuilder
+				.withLuck(player.getLuck())
+				.withParameter(LootContextParams.THIS_ENTITY, player);
+		}
+		LootParams lootParams = paramsBuilder.create(LootContextParamSets.CHEST);
+		LootContext lootContext = new LootContext.Builder(lootParams)
+			.withOptionalRandomSource(random)
+			.create(Optional.empty());
+
+		List<ItemStack> generated = rollManagedLootTable(
+			managed,
+			lootContext.getRandom(),
+			player,
+			activeSettings,
+			lootContext
+		);
+		fillContainer(container, generated, lootContext.getRandom());
 		return true;
 	}
 
@@ -124,7 +167,7 @@ public final class LootTableStructuresManager {
 			random = level == null ? RandomSource.create() : level.getRandom();
 		}
 		ServerPlayer player = resolveLootContextPlayer(lootContext);
-		return rollManagedLootTable(managed, random, player, activeSettings);
+		return rollManagedLootTable(managed, random, player, activeSettings, lootContext);
 	}
 
 	private static void fillContainer(Container container, List<ItemStack> generated, RandomSource random) {
@@ -211,18 +254,20 @@ public final class LootTableStructuresManager {
 		ManagedLootTable managed,
 		RandomSource random,
 		ServerPlayer player,
-		Settings activeSettings
+		Settings activeSettings,
+		LootContext lootContext
 	) {
 		boolean luckActive = isLuckActiveForLoot(player, activeSettings);
 		double luckStat = resolveLuckStat(player, activeSettings);
-		return rollTable(managed, random, luckStat, luckActive);
+		return rollTable(managed, random, luckStat, luckActive, lootContext);
 	}
 
 	private static List<ItemStack> rollTable(
 		ManagedLootTable table,
 		RandomSource random,
 		double luckStat,
-		boolean luckActive
+		boolean luckActive,
+		LootContext lootContext
 	) {
 		if (table == null || random == null || table.groups().isEmpty()) {
 			return List.of();
@@ -237,19 +282,29 @@ public final class LootTableStructuresManager {
 		rolls = applyRollLuckMultiplier(rolls, luckStat, luckActive, random);
 
 		List<ItemStack> generated = new ArrayList<>(rolls);
+		String originBiome = resolveLootContextBiome(lootContext);
+		Map<ManagedLootGroup, List<ManagedLootEntry>> eligibleEntriesByGroup = new HashMap<>();
+		for (ManagedLootGroup group : table.groups()) {
+			if (group != null) {
+				eligibleEntriesByGroup.put(group, filterEligibleEntries(group.entries(), originBiome));
+			}
+		}
+		Map<ExplorationMapSpec, ResolvedExplorationMap> mapResolutionCache = table.hasContextualEntries()
+			? new HashMap<>()
+			: Map.of();
 		for (int roll = 0; roll < rolls; roll++) {
 			ManagedLootGroup group = pickGroup(table.groups(), random, luckStat, luckActive);
 			if (group == null) {
 				continue;
 			}
 
-			ManagedLootEntry entry = pickEntry(group.entries(), random);
+			ManagedLootEntry entry = pickEntry(eligibleEntriesByGroup.get(group), random);
 			if (entry == null || entry.item() == null) {
 				continue;
 			}
 
 			int count = randomCount(entry.minCount(), entry.maxCount(), random);
-			appendSingleStackForRoll(generated, entry.item(), count, entry.itemRarity(), random);
+			appendSingleStackForRoll(generated, entry, count, random, lootContext, mapResolutionCache);
 		}
 		return List.copyOf(generated);
 	}
@@ -324,11 +379,75 @@ public final class LootTableStructuresManager {
 				return entry;
 			}
 		}
-		return entries.getLast();
+		return null;
+	}
+
+	private static List<ManagedLootEntry> filterEligibleEntries(List<ManagedLootEntry> entries, String originBiome) {
+		if (entries == null || entries.isEmpty()) {
+			return List.of();
+		}
+
+		List<ManagedLootEntry> eligible = new ArrayList<>(entries.size());
+		for (ManagedLootEntry entry : entries) {
+			if (isEntryEligible(entry, originBiome)) {
+				eligible.add(entry);
+			}
+		}
+		return eligible.isEmpty() ? List.of() : List.copyOf(eligible);
+	}
+
+	private static boolean isEntryEligible(ManagedLootEntry entry, String originBiome) {
+		if (entry == null || entry.explorationMap() == null) {
+			return entry != null;
+		}
+		String excludedBiome = entry.explorationMap().excludedBiome();
+		if (excludedBiome == null || excludedBiome.isBlank() || originBiome == null || originBiome.isBlank()) {
+			return true;
+		}
+		return !excludedBiome.equals(originBiome);
+	}
+
+	private static String resolveLootContextBiome(LootContext lootContext) {
+		if (lootContext == null || lootContext.getLevel() == null) {
+			return "";
+		}
+
+		BlockPos position = resolveLootContextOrigin(lootContext);
+		if (position == null) {
+			return "";
+		}
+
+		return lootContext.getLevel().getBiome(position)
+			.unwrapKey()
+			.map(key -> normalizeBiomeIdentifier(key.identifier().toString()))
+			.orElse("");
+	}
+
+	private static BlockPos resolveLootContextOrigin(LootContext lootContext) {
+		Entity originEntity = resolveLootContextParameter(lootContext, "ORIGIN", Entity.class);
+		if (originEntity != null) {
+			return originEntity.blockPosition();
+		}
+
+		Object origin = resolveLootContextParameter(lootContext, "ORIGIN", Object.class);
+		return origin instanceof net.minecraft.world.phys.Vec3 position
+			? BlockPos.containing(position)
+			: null;
+	}
+
+	private static String normalizeBiomeIdentifier(String biomeId) {
+		if (biomeId == null || biomeId.isBlank()) {
+			return "";
+		}
+		String normalized = biomeId.trim().toLowerCase(Locale.ROOT);
+		if (!normalized.contains(":")) {
+			normalized = "minecraft:" + normalized;
+		}
+		return normalized;
 	}
 
 	private static int randomCount(int minCount, int maxCount, RandomSource random) {
-		int min = Math.max(1, minCount);
+		int min = Math.max(0, minCount);
 		int max = Math.max(min, maxCount);
 		if (max == min) {
 			return min;
@@ -338,25 +457,124 @@ public final class LootTableStructuresManager {
 
 	private static void appendSingleStackForRoll(
 		List<ItemStack> into,
-		Item item,
+		ManagedLootEntry entry,
 		int count,
-		Tier itemRarity,
-		RandomSource random
+		RandomSource random,
+		LootContext lootContext,
+		Map<ExplorationMapSpec, ResolvedExplorationMap> mapResolutionCache
 	) {
-		if (into == null || item == null || count <= 0) {
+		if (into == null || entry == null || entry.item() == null || count <= 0) {
 			return;
 		}
 
+		if (entry.explorationMap() != null) {
+			ItemStack map = createExplorationMap(
+				entry.item(),
+				entry.explorationMap(),
+				lootContext,
+				mapResolutionCache
+			);
+			if (map.isEmpty()) {
+				return;
+			}
+			map.setCount(Math.min(Math.max(1, map.getMaxStackSize()), count));
+			into.add(map);
+			return;
+		}
+
+		Item item = entry.item();
 		ItemStack probe = new ItemStack(item, 1);
 		int maxStackSize = Math.max(1, probe.getMaxStackSize());
 		int stackCount = Math.min(maxStackSize, count);
 		ItemStack stack = new ItemStack(item, stackCount);
 		LootFeatureAPIManager.applyGeneratedItemLevel(stack, random);
-		if (itemRarity != null) {
-			RarityAPIManager.applyConfiguredRarity(stack, itemRarity);
+		if (entry.itemRarity() != null) {
+			RarityAPIManager.applyConfiguredRarity(stack, entry.itemRarity());
 		}
 		LootFeatureAPIManager.applyPetLore(stack);
 		into.add(stack);
+	}
+
+	private static ItemStack createExplorationMap(
+		Item item,
+		ExplorationMapSpec specification,
+		LootContext lootContext,
+		Map<ExplorationMapSpec, ResolvedExplorationMap> mapResolutionCache
+	) {
+		if (item == null || specification == null || lootContext == null) {
+			return ItemStack.EMPTY;
+		}
+
+		ResolvedExplorationMap resolved = mapResolutionCache.computeIfAbsent(
+			specification,
+			key -> resolveExplorationMap(key, lootContext)
+		);
+		if (!resolved.valid()) {
+			return ItemStack.EMPTY;
+		}
+
+		try {
+			ItemStack result = new ItemStack(item, 1);
+			LootItemFunction mapFunction = ExplorationMapFunction.makeExplorationMap(resolved.destination())
+				.setMapDecoration(resolved.decoration())
+				.build();
+			result = mapFunction.apply(result, lootContext);
+			if (result == null || result.isEmpty() || result.get(DataComponents.MAP_ID) == null) {
+				return ItemStack.EMPTY;
+			}
+
+			if (specification.name() != null && !specification.name().isBlank()) {
+				LootItemFunction nameFunction = SetNameFunction.setName(
+					Component.translatable(specification.name()),
+					SetNameFunction.Target.ITEM_NAME
+				).build();
+				result = nameFunction.apply(result, lootContext);
+			}
+			return result == null ? ItemStack.EMPTY : result;
+		} catch (RuntimeException exception) {
+			LOGGER.warn("Unable to generate configured exploration map for destination {}.", specification.destinationTag(), exception);
+			return ItemStack.EMPTY;
+		}
+	}
+
+	private static ResolvedExplorationMap resolveExplorationMap(
+		ExplorationMapSpec specification,
+		LootContext lootContext
+	) {
+		if (specification == null || lootContext == null) {
+			return ResolvedExplorationMap.EMPTY;
+		}
+
+		try {
+			HolderSet.Named<Structure> destination = lootContext.getResolver()
+				.get(specification.destinationTagKey())
+				.orElse(null);
+			Holder<MapDecorationType> decoration = lootContext.getResolver()
+				.get(specification.decorationKey())
+				.orElse(null);
+			if (destination == null || destination.size() == 0 || decoration == null) {
+				return ResolvedExplorationMap.EMPTY;
+			}
+			return new ResolvedExplorationMap(destination, decoration);
+		} catch (RuntimeException exception) {
+			LOGGER.warn(
+				"Unable to resolve configured exploration map destination {}.",
+				specification.destinationTag(),
+				exception
+			);
+			return ResolvedExplorationMap.EMPTY;
+		}
+	}
+
+	private static Identifier parseIdentifier(String raw) {
+		if (raw == null || raw.isBlank()) {
+			return null;
+		}
+		String normalized = raw.trim();
+		if (normalized.startsWith("#")) {
+			normalized = normalized.substring(1);
+		}
+		return Identifier.tryParse(JSONAPIManager.normalizeRegistryIdentifierForLookup(normalized));
 	}
 
 	private static int applyRollLuckMultiplier(
@@ -589,24 +807,17 @@ public final class LootTableStructuresManager {
 			JSONFormatAPIManager.writeManagedFile(settingsFile, loadedSettings.toConfigJson(), defaults);
 
 			Path tablesDirectory = rootDirectory.resolve(LOOT_CONFIG_TABLES_FOLDER_NAME);
-			Map<String, JsonObject> staticDefaults = buildStructureChestStaticDefaults();
-
-			Map<String, JsonObject> normalizedFiles = JSONFormatAPIManager.ensureManagedFolder(
-				tablesDirectory,
-				staticDefaults,
-				ignored -> new JsonObject(),
-				LootTableStructuresManager::isSupportedLootTableFile,
-				LootTableStructuresManager::copyDynamicEntry
-			);
-
 			Map<String, ManagedLootTable> resolvedTables = new HashMap<>();
-			for (JsonObject tableRoot : normalizedFiles.values()) {
-				ManagedLootTable table = parseTable(tableRoot);
-				if (table == null) {
-					continue;
-				}
-				resolvedTables.put(table.tableId(), table);
-			}
+			loadStructureTableFolder(
+				tablesDirectory.resolve(LOOT_CONFIG_CHEST_TABLES_FOLDER_NAME),
+				buildStructureChestStaticDefaults(),
+				resolvedTables
+			);
+			loadStructureTableFolder(
+				tablesDirectory.resolve(LOOT_CONFIG_BARREL_TABLES_FOLDER_NAME),
+				buildStructureBarrelStaticDefaults(),
+				resolvedTables
+			);
 
 			settings = loadedSettings;
 			tablesById = Map.copyOf(resolvedTables);
@@ -614,6 +825,27 @@ public final class LootTableStructuresManager {
 			LOGGER.error("Failed to reload Madoku loot tables; preserving last valid cache.", exception);
 		} finally {
 			nextReloadAtMillis = now + LootTableAPIManager.resolveReloadIntervalMillis(server);
+		}
+	}
+
+	private static void loadStructureTableFolder(
+		Path folder,
+		Map<String, JsonObject> staticDefaults,
+		Map<String, ManagedLootTable> resolvedTables
+	) throws IOException {
+		Map<String, JsonObject> normalizedFiles = JSONFormatAPIManager.ensureManagedFolder(
+			folder,
+			staticDefaults,
+			ignored -> new JsonObject(),
+			LootTableStructuresManager::isSupportedLootTableFile,
+			LootTableStructuresManager::copyDynamicEntry
+		);
+
+		for (JsonObject tableRoot : normalizedFiles.values()) {
+			ManagedLootTable table = parseTable(tableRoot);
+			if (table != null) {
+				resolvedTables.put(table.tableId(), table);
+			}
 		}
 	}
 
@@ -658,7 +890,11 @@ public final class LootTableStructuresManager {
 	}
 
 	private static Map<String, JsonObject> buildStructureChestStaticDefaults() {
-		return StructuresConfigManager.buildDefaultStructureTableFiles();
+		return StructuresConfigManager.buildDefaultStructureChestTableFiles();
+	}
+
+	private static Map<String, JsonObject> buildStructureBarrelStaticDefaults() {
+		return StructuresConfigManager.buildDefaultStructureBarrelTableFiles();
 	}
 
 	private static List<ManagedLootGroup> parseGroups(JsonElement element) {
@@ -764,7 +1000,7 @@ public final class LootTableStructuresManager {
 			}
 
 			int weight = Math.max(1, readInt(entryRoot, LootTableConfigManager.FIELD_WEIGHT, 1));
-			int minCount = Math.max(1, readInt(entryRoot, LootTableConfigManager.FIELD_MIN_COUNT, 1));
+			int minCount = Math.max(0, readInt(entryRoot, LootTableConfigManager.FIELD_MIN_COUNT, 1));
 			int maxCount = Math.max(minCount, readInt(entryRoot, LootTableConfigManager.FIELD_MAX_COUNT, minCount));
 			Tier itemRarity = RarityAPIManager.fromString(
 				readString(entryRoot, LootTableConfigManager.FIELD_ITEM_RARITY, Tier.COMMON.id())
@@ -772,9 +1008,38 @@ public final class LootTableStructuresManager {
 			if (itemRarity == null) {
 				itemRarity = Tier.COMMON;
 			}
-			entries.add(new ManagedLootEntry(item, weight, minCount, maxCount, itemRarity));
+			ExplorationMapSpec explorationMap = parseExplorationMap(entryRoot);
+			entries.add(new ManagedLootEntry(item, weight, minCount, maxCount, itemRarity, explorationMap));
 		}
 		return entries;
+	}
+
+	private static ExplorationMapSpec parseExplorationMap(JsonObject entryRoot) {
+		String entryType = readString(entryRoot, LootTableConfigManager.FIELD_ENTRY_TYPE, "");
+		JsonObject mapRoot = readJsonObject(entryRoot, LootTableConfigManager.FIELD_EXPLORATION_MAP);
+		if (!"exploration-map".equalsIgnoreCase(entryType) && mapRoot.isEmpty()) {
+			return null;
+		}
+
+		String destinationTag = readString(mapRoot, LootTableConfigManager.FIELD_DESTINATION_TAG, "");
+		String decoration = readString(mapRoot, LootTableConfigManager.FIELD_DECORATION, "");
+		String name = readString(mapRoot, LootTableConfigManager.FIELD_NAME, "");
+		String excludedBiome = normalizeBiomeIdentifier(
+			readString(mapRoot, LootTableConfigManager.FIELD_EXCLUDED_BIOME, "")
+		);
+		Identifier destinationIdentifier = parseIdentifier(destinationTag);
+		Identifier decorationIdentifier = parseIdentifier(decoration);
+		if (destinationIdentifier == null || decorationIdentifier == null) {
+			return null;
+		}
+		return new ExplorationMapSpec(
+			destinationTag,
+			decoration,
+			name,
+			excludedBiome,
+			TagKey.create(Registries.STRUCTURE, destinationIdentifier),
+			ResourceKey.create(Registries.MAP_DECORATION_TYPE, decorationIdentifier)
+		);
 	}
 
 	private static Item resolveItem(String itemId) {
@@ -814,14 +1079,14 @@ public final class LootTableStructuresManager {
 		if (normalized.isBlank()) {
 			return null;
 		}
-		String canonicalStructureId = resolveStructureChestCanonicalId(normalized);
+		String canonicalStructureId = resolveStructureTableCanonicalId(normalized);
 		if (!canonicalStructureId.isBlank()) {
 			return tablesById.get(canonicalStructureId);
 		}
 		return tablesById.get(normalized);
 	}
 
-	private static String resolveStructureChestCanonicalId(String rawLootTableId) {
+	private static String resolveStructureTableCanonicalId(String rawLootTableId) {
 		var identifier = net.minecraft.resources.Identifier.tryParse(normalizeTableId(rawLootTableId));
 		if (identifier == null) {
 			return "";
@@ -831,12 +1096,28 @@ public final class LootTableStructuresManager {
 		}
 
 		String path = identifier.getPath();
-		if (path == null || !path.startsWith("chests/")) {
+		if (path == null) {
+			return "";
+		}
+		if (path.startsWith("barrels/")) {
+			String barrelKey = path.substring("barrels/".length());
+			return switch (barrelKey) {
+				case "abandoned_camp_barrel" -> STRUCTURE_BARREL_PREFIX + "abandoned_camp";
+				default -> "";
+			};
+		}
+		if (!path.startsWith("chests/")) {
 			return "";
 		}
 		String chestKey = path.substring("chests/".length());
 		if (chestKey.isBlank()) {
 			return "";
+		}
+		if (chestKey.equals("abandoned_camp_common_chest")) {
+			return STRUCTURE_CHEST_PREFIX + "abandoned_camp";
+		}
+		if (chestKey.equals("abandoned_camp_secret_chest")) {
+			return STRUCTURE_CHEST_PREFIX + "abandoned_camp";
 		}
 		if (chestKey.startsWith("ancient_city")) {
 			return STRUCTURE_CHEST_PREFIX + "ancient_city";
@@ -933,6 +1214,9 @@ public final class LootTableStructuresManager {
 	}
 
 	private record ManagedLootTable(String tableId, int minRolls, int maxRolls, List<ManagedLootGroup> groups) {
+		private boolean hasContextualEntries() {
+			return groups.stream().anyMatch(group -> group.entries().stream().anyMatch(entry -> entry.explorationMap() != null));
+		}
 	}
 
 	private record ManagedLootGroup(
@@ -943,7 +1227,35 @@ public final class LootTableStructuresManager {
 	) {
 	}
 
-	private record ManagedLootEntry(Item item, int weight, int minCount, int maxCount, Tier itemRarity) {
+	private record ManagedLootEntry(
+		Item item,
+		int weight,
+		int minCount,
+		int maxCount,
+		Tier itemRarity,
+		ExplorationMapSpec explorationMap
+	) {
+	}
+
+	private record ExplorationMapSpec(
+		String destinationTag,
+		String decoration,
+		String name,
+		String excludedBiome,
+		TagKey<Structure> destinationTagKey,
+		ResourceKey<MapDecorationType> decorationKey
+	) {
+	}
+
+	private record ResolvedExplorationMap(
+		HolderSet.Named<Structure> destination,
+		Holder<MapDecorationType> decoration
+	) {
+		private static final ResolvedExplorationMap EMPTY = new ResolvedExplorationMap(null, null);
+
+		private boolean valid() {
+			return destination != null && decoration != null;
+		}
 	}
 
 	private static final class Settings {

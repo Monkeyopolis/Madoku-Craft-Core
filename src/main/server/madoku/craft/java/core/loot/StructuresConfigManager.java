@@ -104,6 +104,29 @@ public final class StructuresConfigManager {
 		return entry.build();
 	}
 
+	public static JsonObject explorationMap(
+		String itemId,
+		int weight,
+		String destinationTag,
+		String decoration,
+		String name,
+		String excludedBiome
+	) {
+		JsonObject entry = item(itemId, weight, 1, 1);
+		entry.addProperty(LootTableConfigManager.FIELD_ENTRY_TYPE, "exploration-map");
+		JsonObject map = new JsonObject();
+		map.addProperty(LootTableConfigManager.FIELD_DESTINATION_TAG, destinationTag);
+		map.addProperty(LootTableConfigManager.FIELD_DECORATION, decoration);
+		if (name != null && !name.isBlank()) {
+			map.addProperty(LootTableConfigManager.FIELD_NAME, name);
+		}
+		if (excludedBiome != null && !excludedBiome.isBlank()) {
+			map.addProperty(LootTableConfigManager.FIELD_EXCLUDED_BIOME, excludedBiome);
+		}
+		entry.add(LootTableConfigManager.FIELD_EXPLORATION_MAP, map);
+		return entry;
+	}
+
 	private static JsonArray defaultMadokuPetEntries() {
 		return StructuresConfigManager.entries(
 			StructuresConfigManager.item("madoku-craft:zombie-pet", 100, 1, 1),
@@ -126,9 +149,37 @@ public final class StructuresConfigManager {
 		);
 	}
 
-	public static Map<String, JsonObject> buildDefaultStructureTableFiles() {
+	private static JsonArray defaultAbandonedCampMusicDiscEntries() {
+		return StructuresConfigManager.entries(
+			StructuresConfigManager.item("minecraft:music_disc_13", 1, 0, 1),
+			StructuresConfigManager.item("minecraft:music_disc_cat", 1, 0, 1),
+			StructuresConfigManager.item("minecraft:music_disc_blocks", 1, 0, 1),
+			StructuresConfigManager.item("minecraft:music_disc_chirp", 1, 0, 1),
+			StructuresConfigManager.item("minecraft:music_disc_far", 1, 0, 1),
+			StructuresConfigManager.item("minecraft:music_disc_mall", 1, 0, 1),
+			StructuresConfigManager.item("minecraft:music_disc_mellohi", 1, 0, 1),
+			StructuresConfigManager.item("minecraft:music_disc_stal", 1, 0, 1),
+			StructuresConfigManager.item("minecraft:music_disc_strad", 1, 0, 1),
+			StructuresConfigManager.item("minecraft:music_disc_ward", 1, 0, 1),
+			StructuresConfigManager.item("minecraft:music_disc_11", 1, 0, 1),
+			StructuresConfigManager.item("minecraft:music_disc_wait", 1, 0, 1),
+			StructuresConfigManager.item("minecraft:music_disc_otherside", 1, 0, 1),
+			StructuresConfigManager.item("minecraft:music_disc_5", 1, 0, 1),
+			StructuresConfigManager.item("minecraft:music_disc_pigstep", 1, 0, 1),
+			StructuresConfigManager.item("minecraft:music_disc_relic", 1, 0, 1),
+			StructuresConfigManager.item("minecraft:music_disc_creator", 1, 0, 1),
+			StructuresConfigManager.item("minecraft:music_disc_creator_music_box", 1, 0, 1),
+			StructuresConfigManager.item("minecraft:music_disc_precipice", 1, 0, 1),
+			StructuresConfigManager.item("minecraft:music_disc_tears", 1, 0, 1),
+			StructuresConfigManager.item("minecraft:music_disc_lava_chicken", 1, 0, 1),
+			StructuresConfigManager.item("minecraft:music_disc_bounce", 1, 0, 1)
+		);
+	}
+
+	public static Map<String, JsonObject> buildDefaultStructureChestTableFiles() {
 		Map<String, JsonObject> defaults = new LinkedHashMap<>();
 		put(defaults, "minecraft:structure_chests/abandoned_mineshaft", buildDefaultAbandonedMineshaft());
+		put(defaults, "minecraft:structure_chests/abandoned_camp", buildDefaultAbandonedCamp());
 		put(defaults, "minecraft:structure_chests/ancient_city", buildDefaultAncientCity());
 		put(defaults, "minecraft:structure_chests/bastion_remnant", buildDefaultBastionRemnant());
 		put(defaults, "minecraft:structure_chests/buried_treasure", buildDefaultBuriedTreasure());
@@ -148,6 +199,115 @@ public final class StructuresConfigManager {
 		put(defaults, "minecraft:structure_chests/village", buildDefaultVillage());
 		put(defaults, "minecraft:structure_chests/woodland_mansion", buildDefaultWoodlandMansion());
 		return defaults;
+	}
+
+	public static Map<String, JsonObject> buildDefaultStructureBarrelTableFiles() {
+		Map<String, JsonObject> defaults = new LinkedHashMap<>();
+		put(defaults, "minecraft:structure_barrels/abandoned_camp", buildDefaultAbandonedCampBarrel());
+		return defaults;
+	}
+
+	public static Map<String, JsonObject> buildDefaultStructureTableFiles() {
+		return buildDefaultStructureChestTableFiles();
+	}
+
+	private static JsonObject buildDefaultAbandonedCamp() {
+		return JSONFormatAPIManager.object()
+			.putAll(StructuresConfigManager.buildStructureTable("minecraft:structure_chests/abandoned_camp", 5, 9))
+			.array(LootTableConfigManager.FIELD_GROUPS, groups -> groups
+				.add(StructuresConfigManager.group("epic", 60, defaultAbandonedCampMapEntries()))
+				.add(StructuresConfigManager.group("legendary", 40, defaultAbandonedCampMusicDiscEntries()))
+				.add(StructuresConfigManager.group("mythic", 20, List.of("madoku-pets"), defaultMadokuPetEntries())))
+			.build();
+	}
+
+	private static JsonObject buildDefaultAbandonedCampBarrel() {
+		return JSONFormatAPIManager.object()
+			.putAll(StructuresConfigManager.buildStructureTable("minecraft:structure_barrels/abandoned_camp", 5, 9))
+			.array(LootTableConfigManager.FIELD_GROUPS, groups -> groups
+				.add(StructuresConfigManager.group("common", 100, StructuresConfigManager.entries(
+					StructuresConfigManager.item("minecraft:bread", 1, 2, 6),
+					StructuresConfigManager.item("minecraft:baked_potato", 1, 2, 6)
+				)))
+				.add(StructuresConfigManager.group("epic", 60, StructuresConfigManager.entries(
+					StructuresConfigManager.item("minecraft:coal", 42, 5, 7),
+					StructuresConfigManager.item("minecraft:copper_ingot", 27, 4, 6),
+					StructuresConfigManager.item("minecraft:iron_ingot", 17, 3, 5),
+					StructuresConfigManager.item("minecraft:gold_ingot", 10, 2, 4),
+					StructuresConfigManager.item("minecraft:diamond", 3, 1, 3),
+					StructuresConfigManager.item("minecraft:netherite_scrap", 1, 0, 2)
+				))))
+			.build();
+	}
+
+	private static JsonArray defaultAbandonedCampBiomeMapEntries() {
+		return StructuresConfigManager.entries(
+			StructuresConfigManager.explorationMap(
+				"minecraft:abandoned_camp_map", 1,
+				"minecraft:on_abandoned_camp_bamboo_jungle", "minecraft:abandoned_camp",
+				"filled_map.bamboo_camp_map", "minecraft:bamboo_jungle"),
+			StructuresConfigManager.explorationMap(
+				"minecraft:abandoned_camp_map", 1,
+				"minecraft:on_abandoned_camp_birch_forest", "minecraft:abandoned_camp",
+				"filled_map.birch_forest_camp_map", "minecraft:birch_forest"),
+			StructuresConfigManager.explorationMap(
+				"minecraft:abandoned_camp_map", 1,
+				"minecraft:on_abandoned_camp_cherry_grove", "minecraft:abandoned_camp",
+				"filled_map.cherry_grove_camp_map", "minecraft:cherry_grove"),
+			StructuresConfigManager.explorationMap(
+				"minecraft:abandoned_camp_map", 1,
+				"minecraft:on_abandoned_camp_dappled_forest", "minecraft:abandoned_camp",
+				"filled_map.dappled_forest_camp_map", "minecraft:dappled_forest"),
+			StructuresConfigManager.explorationMap(
+				"minecraft:abandoned_camp_map", 1,
+				"minecraft:on_abandoned_camp_flower_forest", "minecraft:abandoned_camp",
+				"filled_map.flower_forest_camp_map", "minecraft:flower_forest"),
+			StructuresConfigManager.explorationMap(
+				"minecraft:abandoned_camp_map", 1,
+				"minecraft:on_abandoned_camp_pale_garden", "minecraft:abandoned_camp",
+				"filled_map.pale_garden_camp_map", "minecraft:pale_garden"),
+			StructuresConfigManager.explorationMap(
+				"minecraft:abandoned_camp_map", 1,
+				"minecraft:on_abandoned_camp_swamp", "minecraft:abandoned_camp",
+				"filled_map.swamp_camp_map", "minecraft:swamp"),
+			StructuresConfigManager.explorationMap(
+				"minecraft:abandoned_camp_map", 1,
+				"minecraft:on_abandoned_camp_windswept_forest", "minecraft:abandoned_camp",
+				"filled_map.windswept_forest_camp_map", "minecraft:windswept_forest")
+		);
+	}
+
+	private static JsonArray defaultAbandonedCampStructureMapEntries() {
+		return StructuresConfigManager.entries(
+			StructuresConfigManager.explorationMap(
+				"minecraft:buried_ancient_city_map", 1,
+				"minecraft:on_ancient_city_maps", "minecraft:ancient_city", null, null),
+			StructuresConfigManager.explorationMap(
+				"minecraft:buried_mineshaft_map", 1,
+				"minecraft:on_mineshaft_maps", "minecraft:mineshaft", null, null),
+			StructuresConfigManager.explorationMap(
+				"minecraft:buried_trial_chambers_map", 1,
+				"minecraft:on_buried_trial_chambers_maps", "minecraft:trial_chambers", null, null),
+			StructuresConfigManager.explorationMap(
+				"minecraft:desert_pyramid_map", 1,
+				"minecraft:on_desert_pyramid_maps", "minecraft:desert_pyramid", null, null),
+			StructuresConfigManager.explorationMap(
+				"minecraft:jungle_pyramid_map", 1,
+				"minecraft:on_jungle_pyramid_maps", "minecraft:jungle_pyramid", null, null),
+			StructuresConfigManager.explorationMap(
+				"minecraft:warm_ocean_ruins_map", 1,
+				"minecraft:on_ocean_ruin_warm_maps", "minecraft:ocean_ruin_warm", null, null),
+			StructuresConfigManager.explorationMap(
+				"minecraft:woodland_mansion_map", 1,
+				"minecraft:on_woodland_mansion_maps", "minecraft:woodland_mansion", null, null)
+		);
+	}
+
+	private static JsonArray defaultAbandonedCampMapEntries() {
+		JsonArray entries = new JsonArray();
+		entries.addAll(defaultAbandonedCampBiomeMapEntries());
+		entries.addAll(defaultAbandonedCampStructureMapEntries());
+		return entries;
 	}
 
 	private static JsonObject buildDefaultAbandonedMineshaft() {

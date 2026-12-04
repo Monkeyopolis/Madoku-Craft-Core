@@ -65,7 +65,7 @@ public final class BiomeClimateConfigAPIManager {
 			"deep-frozen-ocean,-10,110", "frozen-ocean,0,110", "deep-cold-ocean,10,110", "cold-ocean,20,110",
 			"ocean,40,110", "deep-ocean,30,110", "lukewarm-ocean,60,110", "deep-lukewarm-ocean,50,110",
 			"warm-ocean,70,110", "mushroom-fields,50,70", "frozen-peaks,-10,70", "jagged-peaks,0,50",
-			"stony-peaks,10,30", "meadow,50,50", "cherry-grove,50,50", "grove,10,90", "snowy-slopes,0,60",
+			"stony-peaks,10,30", "meadow,50,50", "dappled-forest,60,40", "cherry-grove,50,50", "grove,10,90", "snowy-slopes,0,60",
 			"windswept-hills,40,40", "windswept-gravelly-hills,50,30", "windswept-forest,50,50", "forest,50,50",
 			"flower-forest,60,60", "taiga,40,40", "old-growth-pine-taiga,30,60", "old-growth-spruce-taiga,30,40",
 			"snowy-taiga,20,50", "birch-forest,60,60", "old-growth-birch-forest,50,70", "dark-forest,70,90",
