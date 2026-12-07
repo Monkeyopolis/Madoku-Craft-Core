@@ -1,5 +1,6 @@
 package madoku.craft.java.core.menu;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
@@ -76,12 +77,14 @@ public final class MenuScreen extends Screen {
 		double mouseX = event.x();
 		double mouseY = event.y();
 		int button = event.button();
-		if (button != 1) return super.mouseClicked(event, doubleClick);
-
 		List<MenuEntry> entries = MenuAPIManager.entries();
 		int visibleEntryCount = Math.min(entries.size(), 5);
 		int panelX = panelX();
 		int panelY = panelY(visibleEntryCount);
+		if (button != InputConstants.MOUSE_BUTTON_LEFT) {
+			return super.mouseClicked(event, doubleClick);
+		}
+
 		if (contains(panelX + PANEL_WIDTH - EXIT_RIGHT_INSET - EXIT_SIZE, panelY + EXIT_TOP_INSET, EXIT_SIZE, EXIT_SIZE, mouseX, mouseY)) {
 			MenuSoundManager.playButtonClick();
 			onClose();
@@ -89,9 +92,11 @@ public final class MenuScreen extends Screen {
 		}
 
 		for (int index = 0; index < visibleEntryCount; index++) {
-			if (buttonBounds(panelX, panelY, index).contains(mouseX, mouseY)) {
+			Bounds bounds = buttonBounds(panelX, panelY, index);
+			MenuEntry entry = entries.get(index);
+			if (bounds.contains(mouseX, mouseY)) {
 				MenuSoundManager.playButtonClick();
-				MenuAPIManager.openEntry(entries.get(index).id(), Minecraft.getInstance());
+				MenuAPIManager.openEntry(entry.id(), Minecraft.getInstance());
 				return true;
 			}
 		}

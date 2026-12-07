@@ -1,4 +1,5 @@
 {
+  "message.madoku-craft.time.set.absolute": "Set the time to %s",
   "message.madoku-craft.sleep.not_possible": "You can sleep only at night.",
   "key.madoku-craft.open_menu": "Open Madoku Menu",
   "key.madoku-craft.edit_ui": "Edit UI Layout",

@@ -1,6 +1,8 @@
 package madoku.craft.java.core.sync;
 
 import madoku.craft.java.core.recipes.RecipesClientSyncAPIManager;
+import madoku.craft.mixin.core.ClientLevelDataAccessor;
+import madoku.craft.java.core.time.TimePayloadAPIManager;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import org.slf4j.Logger;
@@ -10,8 +12,13 @@ import org.slf4j.LoggerFactory;
 public final class MadokuSyncClient {
 	private static final Logger LOGGER = LoggerFactory.getLogger(MadokuSyncClient.class);
 	private static boolean initialized;
+	private static volatile boolean worldTimeSynchronized;
 
 	private MadokuSyncClient() { }
+
+	public static boolean isWorldTimeSynchronized() {
+		return worldTimeSynchronized;
+	}
 
 	public static void initialize() {
 		if (initialized) return;
@@ -29,8 +36,20 @@ public final class MadokuSyncClient {
 				}
 			})
 		);
+		ClientPlayNetworking.registerGlobalReceiver(TimePayloadAPIManager.TYPE, (payload, context) ->
+			context.client().execute(() -> {
+				worldTimeSynchronized = true;
+				if (context.client().level != null) {
+					((ClientLevelDataAccessor) (Object) context.client().level.getLevelData())
+						.madokuCraft$setDayTime(payload.absoluteDayTime());
+				}
+			})
+		);
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) ->
-			SyncConfigAPIManager.resetClientSynchronizedState()
+			{
+				SyncConfigAPIManager.resetClientSynchronizedState();
+				worldTimeSynchronized = false;
+			}
 		);
 	}
 }

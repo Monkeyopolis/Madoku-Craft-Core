@@ -330,7 +330,7 @@ public final class UiLayoutAPIManager {
 
 		@Override
 		public boolean mouseClicked(net.minecraft.client.input.MouseButtonEvent event, boolean doubleClick) {
-			if (event.button() != 1) return true;
+			if (event.button() != InputConstants.MOUSE_BUTTON_LEFT) return true;
 			List<UiLayoutElement> elements = new ArrayList<>(ELEMENTS.values());
 			for (int index = elements.size() - 1; index >= 0; index--) {
 				UiLayoutElement element = elements.get(index);
@@ -346,13 +346,13 @@ public final class UiLayoutAPIManager {
 
 		@Override
 		public boolean mouseReleased(net.minecraft.client.input.MouseButtonEvent event) {
-			if (event.button() == 1) draggingElement = null;
+			if (event.button() == InputConstants.MOUSE_BUTTON_LEFT) draggingElement = null;
 			return true;
 		}
 
 		@Override
 		public boolean mouseDragged(net.minecraft.client.input.MouseButtonEvent event, double deltaX, double deltaY) {
-			if (event.button() == 1 && draggingElement != null) {
+			if (event.button() == InputConstants.MOUSE_BUTTON_LEFT && draggingElement != null) {
 				UiLayoutAPIManager.move(draggingElement, Minecraft.getInstance(), deltaX, deltaY);
 			}
 			return true;

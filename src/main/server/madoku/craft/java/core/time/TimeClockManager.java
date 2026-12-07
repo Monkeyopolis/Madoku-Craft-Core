@@ -73,8 +73,7 @@ public final class TimeClockManager {
 
 		long currentDayTime = overworld.getDayTime();
 		String seasonId = SeasonAPIManager.getCurrentSeasonId();
-		int clockHour = getClockHour(currentDayTime);
-		boolean daytime = isDaytime(clockHour);
+		boolean daytime = isDaytime(currentDayTime);
 		double segmentMinutes = daytime
 			? TimeConfigManager.getDayMinutes() * TimeConfigManager.getSeasonalDayMultiplier(seasonId)
 			: TimeConfigManager.getNightMinutes() * TimeConfigManager.getSeasonalNightMultiplier(seasonId);
@@ -104,8 +103,18 @@ public final class TimeClockManager {
 			return vanillaNextDayTime;
 		}
 
-		if (hasObservedWorldTime && level.getDayTime() < lastObservedWorldDayTime) {
+		long currentDayTime = level.getDayTime();
+		if (hasObservedWorldTime && currentDayTime != lastObservedWorldDayTime) {
 			worldTimeRemainder = 0.0D;
+			return vanillaNextDayTime;
+		}
+
+		long expectedVanillaNextDayTime = safeAdd(currentDayTime, 1L);
+		if (vanillaNextDayTime != expectedVanillaNextDayTime) {
+			// A command or another game system changed the clock. Preserve that absolute
+			// jump instead of replacing it with this tick's scaled increment.
+			worldTimeRemainder = 0.0D;
+			return vanillaNextDayTime;
 		}
 
 		float rate = resolveWorldClockRate(server);
@@ -116,7 +125,7 @@ public final class TimeClockManager {
 		worldTimeRemainder += rate;
 		long wholeTicks = (long) Math.floor(worldTimeRemainder);
 		worldTimeRemainder -= wholeTicks;
-		return wholeTicks <= 0L ? level.getDayTime() : safeAdd(level.getDayTime(), wholeTicks);
+		return wholeTicks <= 0L ? currentDayTime : safeAdd(currentDayTime, wholeTicks);
 	}
 
 	public static long getElapsedGameplayTicks() {
@@ -294,8 +303,7 @@ public final class TimeClockManager {
 	}
 
 	private static long dayRolloverOffsetTicks() {
-		long midnightMinutes = Math.max(0L, Math.min(23L, TimeConfigManager.getMidnightMinutes()));
-		long minecraftMidnightTick = cycleMinutesToMinecraftTicks((int) midnightMinutes);
+		long minecraftMidnightTick = resolveClockHourToMinecraftTimeTicks(TimeConfigManager.getMidnightMinutes());
 		return MINECRAFT_TICKS_PER_CYCLE - minecraftMidnightTick;
 	}
 
@@ -310,8 +318,8 @@ public final class TimeClockManager {
 	}
 
 	private static long resolveDayWorldTickSpan() {
-		long morningTicks = cycleMinutesToMinecraftTicks(TimeConfigManager.getMorningMinutes());
-		long nightTicks = cycleMinutesToMinecraftTicks(TimeConfigManager.getNightMinutesTransition());
+		long morningTicks = resolveClockHourToMinecraftTimeTicks(TimeConfigManager.getMorningMinutes());
+		long nightTicks = resolveClockHourToMinecraftTimeTicks(TimeConfigManager.getNightMinutesTransition());
 		long span = Math.floorMod(nightTicks - morningTicks, MINECRAFT_TICKS_PER_CYCLE);
 		if (span <= 0L || span >= MINECRAFT_TICKS_PER_CYCLE) {
 			return MINECRAFT_TICKS_PER_CYCLE / 2L;
@@ -321,11 +329,6 @@ public final class TimeClockManager {
 
 	private static long resolveNightWorldTickSpan() {
 		return MINECRAFT_TICKS_PER_CYCLE - resolveDayWorldTickSpan();
-	}
-
-	private static long cycleMinutesToMinecraftTicks(int cycleMinutes) {
-		int minecraftMinutes = Math.floorMod(cycleMinutes, (int) CYCLE_MINUTES_PER_DAY);
-		return (minecraftMinutes * MINECRAFT_TICKS_PER_CYCLE) / CYCLE_MINUTES_PER_DAY;
 	}
 
 	private static boolean isWithinWrappedRange(int value, int startInclusive, int endExclusive) {

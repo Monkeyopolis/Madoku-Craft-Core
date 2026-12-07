@@ -28,7 +28,6 @@ public abstract class ServerPlayerSleepTimeMixin {
 	private boolean madoku$applyConfiguredSleepTime(
 		BedRule bedRule,
 		Level level,
-		BedRule bedRuleArgument,
 		BlockPos sleepingPos
 	) {
 		ServerPlayer player = (ServerPlayer) (Object) this;
@@ -40,7 +39,6 @@ public abstract class ServerPlayerSleepTimeMixin {
 		at = @At("RETURN")
 	)
 	private void madoku$recordSleepStart(
-		BedRule bedRule,
 		BlockPos sleepingPos,
 		CallbackInfoReturnable<Either<Player.BedSleepingProblem, Unit>> cir
 	) {

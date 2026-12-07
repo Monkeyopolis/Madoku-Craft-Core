@@ -92,7 +92,8 @@ public final class TimeSleepManager {
 		if (!isSleepTransitionActive()) {
 			return true;
 		}
-		return MadokuTimeManager.isSleepTime(player.level().getDayTime());
+		boolean allowed = MadokuTimeManager.isSleepTime(player.level().getDayTime());
+		return allowed;
 	}
 
 	public static boolean shouldAllowBedSleepByTime(BedRule bedRule, Level level, Player player) {

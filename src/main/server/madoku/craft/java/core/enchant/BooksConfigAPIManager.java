@@ -16,6 +16,7 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.Enchantment;
+import net.minecraft.world.item.enchantment.ItemEnchantments;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -290,14 +291,59 @@ public final class BooksConfigAPIManager {
 		ItemStack stack,
 		boolean vanillaCanEnchant
 	) {
-		if (enchantment == null || stack == null || stack.isEmpty()
-			|| !EnchantConfigAPIManager.areCustomEnchantmentsEnabled()) return vanillaCanEnchant;
-
 		String enchantmentId = resolveEnchantmentId(enchantment);
-		if (enchantmentId == null) return vanillaCanEnchant;
+		boolean customEnchantmentsEnabled = EnchantConfigAPIManager.areCustomEnchantmentsEnabled();
+		if (enchantment == null || stack == null || stack.isEmpty() || !customEnchantmentsEnabled) {
+			return vanillaCanEnchant;
+		}
+		if (enchantmentId == null) {
+			return vanillaCanEnchant;
+		}
 		EnchantmentDefinition definition = activeDefinitions().get(enchantmentId);
-		if (definition == null || !definition.enabled) return vanillaCanEnchant;
-		return isCompatible(definition, stack);
+		if (definition == null || !definition.enabled) {
+			return vanillaCanEnchant;
+		}
+		boolean configuredCanEnchant = isCompatible(definition, stack);
+		return configuredCanEnchant;
+	}
+
+	/** Removes configured enchantments that cannot be applied to a crossbow before they are committed. */
+	public static ItemEnchantments sanitizeConfiguredEnchantments(
+		ItemStack stack,
+		ItemEnchantments enchantments,
+		String source
+	) {
+		if (stack == null || stack.isEmpty() || enchantments == null
+			|| !stack.is(ItemTags.CROSSBOW_ENCHANTABLE)
+			|| !EnchantConfigAPIManager.areCustomEnchantmentsEnabled()) return enchantments;
+
+		ItemEnchantments.Mutable sanitized = new ItemEnchantments.Mutable(enchantments);
+		boolean changed = false;
+		for (Holder<Enchantment> holder : enchantments.keySet()) {
+			EnchantmentDefinition definition = definitionForHolder(holder);
+			if (definition == null || !definition.enabled || isCompatible(definition, stack)) continue;
+
+			sanitized.removeIf(candidate -> candidate.equals(holder));
+			changed = true;
+		}
+		return changed ? sanitized.toImmutable() : enchantments;
+	}
+
+	/** Returns whether an anvil source contains at least one enchantment compatible with the target item. */
+	public static boolean hasCompatibleEnchantments(ItemStack target, ItemStack source) {
+		if (target == null || target.isEmpty() || source == null || source.isEmpty()
+			|| !target.is(ItemTags.CROSSBOW_ENCHANTABLE)
+			|| !EnchantConfigAPIManager.areCustomEnchantmentsEnabled()) return true;
+
+		ItemEnchantments enchantments = net.minecraft.world.item.enchantment.EnchantmentHelper.getEnchantmentsForCrafting(source);
+		for (Holder<Enchantment> holder : enchantments.keySet()) {
+			EnchantmentDefinition definition = definitionForHolder(holder);
+			boolean compatible = definition != null && definition.enabled
+				? isCompatible(definition, target)
+				: holder.value().canEnchant(target);
+			if (compatible) return true;
+		}
+		return false;
 	}
 
 	public static boolean resolveConfiguredCompatibility(

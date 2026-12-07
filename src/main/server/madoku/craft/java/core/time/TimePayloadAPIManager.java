@@ -6,7 +6,7 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.Identifier;
 
-public record TimePayloadAPIManager(long day, int hour, int minute) implements CustomPacketPayload {
+public record TimePayloadAPIManager(long day, int hour, int minute, long absoluteDayTime) implements CustomPacketPayload {
 	public static final CustomPacketPayload.Type<TimePayloadAPIManager> TYPE =
 		new CustomPacketPayload.Type<>(Identifier.fromNamespaceAndPath("madoku-craft", "world_time"));
 	public static final StreamCodec<RegistryFriendlyByteBuf, TimePayloadAPIManager> CODEC =
@@ -17,6 +17,8 @@ public record TimePayloadAPIManager(long day, int hour, int minute) implements C
 			TimePayloadAPIManager::hour,
 			ByteBufCodecs.VAR_INT,
 			TimePayloadAPIManager::minute,
+			ByteBufCodecs.VAR_LONG,
+			TimePayloadAPIManager::absoluteDayTime,
 			TimePayloadAPIManager::new
 		);
 

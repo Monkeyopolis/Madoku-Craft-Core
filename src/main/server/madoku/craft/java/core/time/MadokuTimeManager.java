@@ -167,13 +167,14 @@ public final class MadokuTimeManager {
 		}
 
 		long totalMinutes = (long) payload.hour() * 60L + payload.minute();
+		for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+			SyncWorldAPIManager.send(player, payload);
+		}
+
 		if (!force && payload.day() == lastSyncDay && totalMinutes == lastSyncTotalMinutes) {
 			return;
 		}
 
-		for (ServerPlayer player : server.getPlayerList().getPlayers()) {
-			SyncWorldAPIManager.send(player, payload);
-		}
 		lastSyncDay = payload.day();
 		lastSyncTotalMinutes = totalMinutes;
 	}
@@ -205,6 +206,6 @@ public final class MadokuTimeManager {
 		long dayTime = server.overworld().getDayTime();
 		long day = getDay(dayTime);
 		int totalMinutes = getTotalMinutes(dayTime);
-		return new TimePayloadAPIManager(day, totalMinutes / 60, totalMinutes % 60);
+		return new TimePayloadAPIManager(day, totalMinutes / 60, totalMinutes % 60, dayTime);
 	}
 }

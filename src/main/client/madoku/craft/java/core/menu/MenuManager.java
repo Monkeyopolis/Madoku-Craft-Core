@@ -61,7 +61,9 @@ public final class MenuManager {
 	public static void openEntry(String id, Minecraft client) {
 		if (id == null || client == null) return;
 		MenuEntry entry = ENTRIES.get(id);
-		if (entry != null && entry.action() != null) entry.action().open(client);
+		if (entry != null && entry.action() != null) {
+			entry.action().open(client);
+		}
 	}
 
 	private static void handleClientTick(Minecraft client) {

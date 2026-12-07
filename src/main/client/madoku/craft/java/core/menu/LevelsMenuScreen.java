@@ -1,5 +1,6 @@
 package madoku.craft.java.core.menu;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
@@ -97,7 +98,7 @@ public final class LevelsMenuScreen extends Screen {
 
 	@Override
 	public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-		if (event.button() != 1) return super.mouseClicked(event, doubleClick);
+		if (event.button() != InputConstants.MOUSE_BUTTON_LEFT) return super.mouseClicked(event, doubleClick);
 
 		LevelsMenuProvider.Snapshot snapshot = LevelsMenuAPIManager.snapshot();
 		List<LevelsMenuProvider.Stat> stats = visibleStats(snapshot);
@@ -131,7 +132,7 @@ public final class LevelsMenuScreen extends Screen {
 
 	@Override
 	public boolean mouseReleased(MouseButtonEvent event) {
-		if (event.button() == 1 && draggingScroller) {
+		if (event.button() == InputConstants.MOUSE_BUTTON_LEFT && draggingScroller) {
 			draggingScroller = false;
 			return true;
 		}
@@ -140,7 +141,7 @@ public final class LevelsMenuScreen extends Screen {
 
 	@Override
 	public boolean mouseDragged(MouseButtonEvent event, double deltaX, double deltaY) {
-		if (event.button() == 1 && draggingScroller) {
+		if (event.button() == InputConstants.MOUSE_BUTTON_LEFT && draggingScroller) {
 			LevelsMenuProvider.Snapshot snapshot = LevelsMenuAPIManager.snapshot();
 			int maxScrollOffset = maxScrollOffset(visibleStats(snapshot).size());
 			if (maxScrollOffset > 0) {

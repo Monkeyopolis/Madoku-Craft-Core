@@ -1,5 +1,6 @@
 package madoku.craft.mixin.core;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import madoku.craft.java.core.enchant.EnchantConfigAPIManager;
 import madoku.craft.java.core.enchant.EnchantTableAPIManager;
 import madoku.craft.mixin.inventory.AbstractContainerScreenAccessor;
@@ -34,7 +35,7 @@ public abstract class EnchantmentScreenMixin {
 		boolean doubleClick,
 		CallbackInfoReturnable<Boolean> cir
 	) {
-		if (!EnchantConfigAPIManager.isEnchantmentTableEnabled() || event.button() != 0 || !event.hasShiftDown()) return;
+		if (!EnchantConfigAPIManager.isEnchantmentTableEnabled() || event.button() != InputConstants.MOUSE_BUTTON_LEFT || !event.hasShiftDown()) return;
 
 		EnchantmentScreen screen = (EnchantmentScreen) (Object) this;
 		AbstractContainerScreenAccessor screenAccess = (AbstractContainerScreenAccessor) (Object) this;

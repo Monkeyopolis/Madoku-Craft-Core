@@ -145,12 +145,12 @@ public final class MadokuCoreManager {
 		EntityStunManager.onServerTick();
 		TimeAPIManager.advance(server, TimeAPIManager.getCachedSleepTickIncrement());
 		TimeAPIManager.update(server);
+		TimeAPIManager.broadcastWorldTimeIfChanged(server);
 		HelperAPIManager.onServerTick(server);
 		EnchantAPIManager.onServerTick(server);
 		ChunkAPIManager.onServerTick(server);
 		SeasonAPIManager.onServerTick(server);
 		if (shouldRunWorldSync(server)) {
-			TimeAPIManager.broadcastWorldTimeIfChanged(server);
 			SeasonAPIManager.broadcastWorldSeasonIfChanged(server);
 			SeasonAPIManager.syncPlayerClimateIfChanged(server);
 		}

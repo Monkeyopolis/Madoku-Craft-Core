@@ -21,6 +21,8 @@ import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.level.storage.loot.LootTable;
@@ -114,10 +116,14 @@ public final class LootTableEntitiesAPIManager {
 			return null;
 		}
 		String tableId = resolveQueriedLootTableId(lootContext);
-		if (tableId.isBlank()) {
+		boolean hasBlockState = resolveLootContextParameter(lootContext, "BLOCK_STATE", BlockState.class) != null;
+		boolean hasBlockEntity = resolveLootContextParameter(lootContext, "BLOCK_ENTITY", BlockEntity.class) != null;
+		boolean blockDropContext = hasBlockState || hasBlockEntity;
+		if (tableId.isBlank() && !blockDropContext) {
+			// Explosion and other block drops may retain the source entity as THIS_ENTITY.
+			// Never infer an entity loot table from those contexts.
 			tableId = resolveEntityLootTableId(thisEntity);
 		}
-
 		LootTableAPIManager.SharedLootTable managed = null;
 		boolean zombieEntity = thisEntity != null && isZombieMobType(thisEntity.getType());
 		String zombieConfiguredReference = "";
