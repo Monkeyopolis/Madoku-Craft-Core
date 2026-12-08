@@ -1,0 +1,29 @@
+package madoku.craft.java.core.time;
+
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.resources.ResourceLocation;
+
+public record TimePayloadAPIManager(long day, int hour, int minute, long absoluteDayTime) implements CustomPacketPayload {
+	public static final CustomPacketPayload.Type<TimePayloadAPIManager> TYPE =
+		new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath("madoku-craft", "world_time"));
+	public static final StreamCodec<RegistryFriendlyByteBuf, TimePayloadAPIManager> CODEC =
+		StreamCodec.composite(
+			ByteBufCodecs.VAR_LONG,
+			TimePayloadAPIManager::day,
+			ByteBufCodecs.VAR_INT,
+			TimePayloadAPIManager::hour,
+			ByteBufCodecs.VAR_INT,
+			TimePayloadAPIManager::minute,
+			ByteBufCodecs.VAR_LONG,
+			TimePayloadAPIManager::absoluteDayTime,
+			TimePayloadAPIManager::new
+		);
+
+	@Override
+	public Type<TimePayloadAPIManager> type() {
+		return TYPE;
+	}
+}

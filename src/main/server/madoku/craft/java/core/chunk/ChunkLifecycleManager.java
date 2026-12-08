@@ -1,0 +1,70 @@
+package madoku.craft.java.core.chunk;
+
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerChunkEvents;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.FullChunkStatus;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.chunk.LevelChunk;
+
+final class ChunkLifecycleManager {
+	private static volatile boolean serverStopping;
+
+	private ChunkLifecycleManager() {
+	}
+
+	static void initialize() {
+		ServerChunkEvents.CHUNK_LOAD.register(ChunkLifecycleManager::onChunkLoad);
+		ServerChunkEvents.CHUNK_UNLOAD.register(ChunkLifecycleManager::onChunkUnload);
+	}
+
+	static void reset() {
+		serverStopping = false;
+	}
+
+	static void loadPersistedData(MinecraftServer server) {
+		serverStopping = false;
+	}
+
+	static void onServerStarted(MinecraftServer server) {
+		serverStopping = false;
+	}
+
+	static void autosavePersistedData(MinecraftServer server) {
+		// Persistence is coordinated by DataSaveCoordinatorManager after subsystem state is written.
+	}
+
+	static void onServerStopping(MinecraftServer server) {
+		serverStopping = server != null;
+	}
+
+	static void savePersistedData(MinecraftServer server) {
+		// Persistence is coordinated by DataSaveCoordinatorManager after subsystem state is written.
+	}
+
+	private static void onChunkLoad(ServerLevel level, LevelChunk chunk) {
+		if (level == null || chunk == null || !ChunkConfigManager.isChunkSystemEnabled()) {
+			return;
+		}
+		ChunkAPIManager.putChunkStatus(
+			ChunkAPIManager.levelId(level),
+			ChunkPos.asLong(chunk.getPos().x, chunk.getPos().z),
+			FullChunkStatus.FULL
+		);
+		ChunkAPIManager.enqueueChunkLoaded(level, chunk.getPos().x, chunk.getPos().z);
+	}
+
+	private static void onChunkUnload(ServerLevel level, LevelChunk chunk) {
+		if (level == null || chunk == null || serverStopping) {
+			return;
+		}
+		ChunkAPIManager.removeChunk(
+			ChunkAPIManager.levelId(level),
+			ChunkPos.asLong(chunk.getPos().x, chunk.getPos().z)
+		);
+		// Unload listeners may persist data through the chunk attachment API. The
+		// chunk can be inaccessible by the time a queued server-tick callback runs,
+		// so unload notifications must happen while the event still owns the chunk.
+		ChunkAPIManager.notifyChunkUnloaded(level, chunk.getPos().x, chunk.getPos().z);
+	}
+}

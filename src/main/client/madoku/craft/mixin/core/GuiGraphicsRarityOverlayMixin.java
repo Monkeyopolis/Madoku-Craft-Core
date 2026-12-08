@@ -1,0 +1,69 @@
+package madoku.craft.mixin.core;
+
+import madoku.craft.java.core.rarity.RarityAPIManager;
+import madoku.craft.java.core.rarity.RarityAPIManager.Tier;
+import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.world.item.ItemStack;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+
+@Mixin(GuiGraphics.class)
+public abstract class GuiGraphicsRarityOverlayMixin {
+	private static final int INDICATOR_X_OFFSET = 4;
+	private static final int INDICATOR_Y_OFFSET = 4;
+	private static final float INDICATOR_SCALE = 0.8F;
+
+	@Shadow
+	public abstract int drawString(Font font, String text, int x, int y, int color, boolean shadow);
+
+	@Inject(
+		method = "renderItemDecorations(Lnet/minecraft/client/gui/Font;Lnet/minecraft/world/item/ItemStack;IILjava/lang/String;)V",
+		at = @At("TAIL")
+	)
+	private void madokuCraft$drawRarityIndicator(
+		Font textRenderer,
+		ItemStack stack,
+		int x,
+		int y,
+		String stackCountText,
+		CallbackInfo ci
+	) {
+		if (stack.isEmpty()) {
+			return;
+		}
+
+		if (!RarityAPIManager.isEnabled()) {
+			return;
+		}
+		if (stackCountText != null || stack.getCount() > 1) {
+			return;
+		}
+
+		if (!RarityAPIManager.isRarityItem(stack)) {
+			return;
+		}
+
+		Tier rarity = RarityAPIManager.detectAppliedRarity(stack);
+		if (rarity == null) {
+			return;
+		}
+
+		String indicator = rarity.inventoryIndicator();
+		int indicatorWidth = textRenderer.width(indicator);
+		int indicatorHeight = textRenderer.lineHeight;
+		int colorValue = net.minecraft.network.chat.TextColor.fromLegacyFormat(rarity.color()).getValue();
+		int textColor = colorValue | 0xFF000000;
+		GuiGraphics context = (GuiGraphics) (Object) this;
+
+		context.pose().pushPose();
+		context.pose().translate(x + 12 + INDICATOR_X_OFFSET, y + 16 + INDICATOR_Y_OFFSET, 0.0F);
+		context.pose().scale(INDICATOR_SCALE, INDICATOR_SCALE, 1.0F);
+		this.drawString(textRenderer, indicator, -indicatorWidth, -indicatorHeight, textColor, true);
+		context.pose().popPose();
+	}
+
+}

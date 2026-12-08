@@ -1,27 +1,31 @@
-## Madoku Craft: API
+## Overview:
 
-Madoku Craft: API is the shared Fabric system layer used by Madoku Craft.
-It provides the infrastructure that the main mod builds on for config, data, time, scheduling, and debug handling.
+Madoku Craft: Core modifies and adds gameplay systems to Minecraft.
+It's also a foundational piece required by Madoku Craft modules.
 
-## Features
+## Features:
 
-- Dedicated JSON system.
-This system manages how managed JSON files are created, updated, and normalized.
+**Madoku Season:**
 
-- Dedicated data system.
-This system manages how a mod saves and loads world data.
-It supports persistent global and world-specific state.
+- This system adds seasonal changes to a world.
+- It changes foliage color, temperature, and humidity based on the season.
 
-- Dedicated scheduler system.
-This system manages how events are scheduled and executed.
-It keeps long-running tasks aligned with the game's tick loop.
+**Madoku Time:**
 
-- Dedicated debug system.
-This system manages how INFO debugs are handled.
-It allows debug domains and metrics to be toggled without code changes.
+This system modifies the in-game world time.
+The day-cycle length is configurable and changes based on the season.
 
-- Dedicated clock and time system.
-This system manages the shared gameplay clock and the configurable world-time model used by Madoku Craft.
+**Madoku Loot Tables:**
 
-- Dedicated season system.
-This system manages season state, seasonal precipitation, and season sync.
+- This system modifies loot tables for structures, mob equipment, and mob loot.
+- The system is configurable.
+
+**Madoku Enchantments:**
+
+- This system modifies the enchanting table and the enchantments themselves.
+- Enchanting can be applied to books and glass bottles.
+
+**Madoku Recipes:**
+
+- This system modifies in-game recipes.
+- This allows customizable crafting recipes, smelting recipes, etc.
