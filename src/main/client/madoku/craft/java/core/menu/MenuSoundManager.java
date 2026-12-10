@@ -10,6 +10,6 @@ public final class MenuSoundManager {
 
 	public static void playButtonClick() {
 		Minecraft client = Minecraft.getInstance();
-		client.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
+		client.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F, 1.0F));
 	}
 }

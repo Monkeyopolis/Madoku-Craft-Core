@@ -1,10 +1,11 @@
 package madoku.craft.java.core.menu;
 
+import net.minecraft.client.gui.GuiPipeline;
+
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 
@@ -92,7 +93,12 @@ public final class LevelsMenuScreen extends Screen {
 
 	@Override
 	protected void init() {
-		this.addRenderableOnly((guiGraphics, mouseX, mouseY, partialTick) -> renderMenu(guiGraphics, mouseX, mouseY));
+	}
+
+	@Override
+	public void extractRenderState(GuiGraphicsExtractor graphics) {
+		super.extractRenderState(graphics);
+		renderMenu(graphics, graphics.mouseX(), graphics.mouseY());
 	}
 
 	@Override
@@ -173,13 +179,13 @@ public final class LevelsMenuScreen extends Screen {
 	}
 
 	private void renderMenu(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY) {
-		guiGraphics.fill(RenderPipelines.GUI, 0, 0, this.width, this.height, 0x88000000);
+		guiGraphics.fill(GuiPipeline.DEFAULT, 0, 0, this.width, this.height, 0x88000000);
 
 		LevelsMenuProvider.Snapshot snapshot = LevelsMenuAPIManager.snapshot();
 		int panelX = panelX(snapshot);
 		int panelY = panelY(snapshot);
 		guiGraphics.blit(
-			RenderPipelines.GUI_TEXTURED,
+			GuiPipeline.TEXTURED,
 			backgroundTexture(snapshot),
 			panelX,
 			panelY,
@@ -200,7 +206,7 @@ public final class LevelsMenuScreen extends Screen {
 
 		boolean exitHovered = contains(exitX(panelX, snapshot), panelY + EXIT_TOP_INSET, EXIT_SIZE, EXIT_SIZE, mouseX, mouseY);
 		guiGraphics.blit(
-			RenderPipelines.GUI_TEXTURED,
+			GuiPipeline.TEXTURED,
 			exitHovered ? EXIT_HIGHLIGHTED_TEXTURE : EXIT_TEXTURE,
 			exitX(panelX, snapshot),
 			panelY + EXIT_TOP_INSET,
@@ -213,7 +219,7 @@ public final class LevelsMenuScreen extends Screen {
 		);
 
 		guiGraphics.blit(
-			RenderPipelines.GUI_TEXTURED,
+			GuiPipeline.TEXTURED,
 			EMPTY_EXPERIENCE_TEXTURE,
 			panelX + XP_BAR_X,
 			panelY + XP_BAR_Y,
@@ -228,7 +234,7 @@ public final class LevelsMenuScreen extends Screen {
 		if (filledWidth > 0) {
 			guiGraphics.enableScissor(panelX + XP_BAR_X, panelY + XP_BAR_Y, panelX + XP_BAR_X + filledWidth, panelY + XP_BAR_Y + XP_BAR_HEIGHT);
 			guiGraphics.blit(
-				RenderPipelines.GUI_TEXTURED,
+				GuiPipeline.TEXTURED,
 				FULL_EXPERIENCE_TEXTURE,
 				panelX + XP_BAR_X,
 				panelY + XP_BAR_Y,
@@ -268,7 +274,7 @@ public final class LevelsMenuScreen extends Screen {
 			boolean active = canUpgrade(snapshot, stat);
 			boolean hovered = statButtonBounds(panelX, panelY, index, currentScrollOffset).contains(mouseX, mouseY);
 			guiGraphics.blit(
-				RenderPipelines.GUI_TEXTURED,
+				GuiPipeline.TEXTURED,
 				stat.rowTexture(),
 				entry.x(),
 				entry.y(),
@@ -282,7 +288,7 @@ public final class LevelsMenuScreen extends Screen {
 			drawScaledCenteredText(guiGraphics, stat.label(), entry.x() + STAT_TEXT_CENTER_X, entry.y() + statTitleY(), STAT_TITLE_SCALE, TEXT_COLOR);
 			drawScaledCenteredText(guiGraphics, stat.level() + "/" + stat.maxLevel(), entry.x() + STAT_TEXT_CENTER_X, entry.y() + statLevelY(), STAT_LEVEL_SCALE, SUBTEXT_COLOR);
 			guiGraphics.blit(
-				RenderPipelines.GUI_TEXTURED,
+				GuiPipeline.TEXTURED,
 				stat.level() >= stat.maxLevel()
 					? CONFIRM_LOCKED_TEXTURE
 					: active && hovered ? CONFIRM_HIGHLIGHTED_TEXTURE : CONFIRM_TEXTURE,
@@ -301,7 +307,7 @@ public final class LevelsMenuScreen extends Screen {
 			Bounds scroller = scrollerBounds(panelX, panelY, stats.size());
 			boolean scrollerHovered = scroller.contains(mouseX, mouseY);
 			guiGraphics.blit(
-				RenderPipelines.GUI_TEXTURED,
+				GuiPipeline.TEXTURED,
 				scrollerHovered || draggingScroller ? SCROLLER_HIGHLIGHTED_TEXTURE : SCROLLER_TEXTURE,
 				scroller.x(),
 				scroller.y(),

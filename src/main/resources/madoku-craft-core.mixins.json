@@ -45,6 +45,7 @@
   "client": [
 		"core.KeyMappingAccessor",
     "core.EnchantmentScreenMixin",
+		"core.EnchantmentScreenMouseMixin",
     "core.GuiGraphicsRarityOverlayMixin",
     "inventory.AbstractContainerScreenAccessor",
     "inventory.InventoryScreenLabelMixin"

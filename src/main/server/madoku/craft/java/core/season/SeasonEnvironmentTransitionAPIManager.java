@@ -3,9 +3,9 @@ package madoku.craft.java.core.season;
 import madoku.craft.java.core.time.TimeAPIManager;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.tags.FluidTags;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.level.biome.Biome;
 
 
@@ -142,7 +142,7 @@ public final class SeasonEnvironmentTransitionAPIManager {
 		if (climate == null) {
 			return climate;
 		}
-		if (level == null || pos == null || level.getFluidState(pos).is(FluidTags.WATER)) {
+		if (level == null || pos == null || level.getFluidState(pos).getType() == Fluids.WATER) {
 			return climate;
 		}
 		boolean roofed = !level.canSeeSky(pos);
@@ -169,7 +169,7 @@ public final class SeasonEnvironmentTransitionAPIManager {
 
 	/** Returns whether the position receives any local shelter adjustment. */
 	public static boolean isSheltered(LevelReader level, BlockPos pos) {
-		if (level == null || pos == null || level.getFluidState(pos).is(FluidTags.WATER)) return false;
+		if (level == null || pos == null || level.getFluidState(pos).getType() == Fluids.WATER) return false;
 		if (level.canSeeSky(pos)) return false;
 		ShelterCoverage coverage = resolveShelterCoverage(level, pos);
 		return coverage.verticalBlocks() > 0 || coverage.horizontalBlocks() > 0;
@@ -379,7 +379,7 @@ public final class SeasonEnvironmentTransitionAPIManager {
 		if (!isWaterTransitionEnabled() || level == null || pos == null || climate == null) return false;
 		if (climate.temperature() > COLD_TEMPERATURE_MAX) return false;
 		var state = level.getBlockState(pos);
-		return state != null && state.getFluidState().is(FluidTags.WATER) && state.getFluidState().isSource()
+		return state != null && state.getFluidState().getType() == Fluids.WATER && state.getFluidState().isSource()
 			&& (!state.hasProperty(net.minecraft.world.level.block.state.properties.BlockStateProperties.WATERLOGGED)
 				|| !state.getValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.WATERLOGGED));
 	}

@@ -71,7 +71,7 @@ public abstract class RecipeManagerRecipeOverridesMixin {
 				continue;
 			}
 			if (references.put(holder.id(), new MadokuRecipeReference(holder.id(), holder.value())) != null) {
-				throw new IllegalStateException("Duplicate recipe key while rebuilding the 26.3 recipe map: " + holder.id());
+				throw new IllegalStateException("Duplicate recipe key while rebuilding the 26.4 recipe map: " + holder.id());
 			}
 		}
 

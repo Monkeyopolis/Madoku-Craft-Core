@@ -1,5 +1,7 @@
 package madoku.craft.java.core.ui;
 
+import net.minecraft.client.gui.GuiPipeline;
+
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 
@@ -26,7 +28,6 @@ import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 
@@ -325,7 +326,12 @@ public final class UiLayoutAPIManager {
 
 		@Override
 		protected void init() {
-			this.addRenderableOnly((context, mouseX, mouseY, partialTick) -> renderEditor(context, mouseX, mouseY));
+		}
+
+		@Override
+		public void extractRenderState(GuiGraphicsExtractor context) {
+			super.extractRenderState(context);
+			renderEditor(context, context.mouseX(), context.mouseY());
 		}
 
 		@Override
@@ -373,7 +379,7 @@ public final class UiLayoutAPIManager {
 			int textWidth = client.font.width(instruction);
 			int textX = (this.width - textWidth) / 2;
 			int textY = 8;
-			context.fill(RenderPipelines.GUI, textX - 5, textY - 3, textX + textWidth + 5, textY + client.font.lineHeight + 3, INSTRUCTION_BACKGROUND_COLOR);
+			context.fill(GuiPipeline.DEFAULT, textX - 5, textY - 3, textX + textWidth + 5, textY + client.font.lineHeight + 3, INSTRUCTION_BACKGROUND_COLOR);
 			context.text(client.font, instruction, textX, textY, INSTRUCTION_TEXT_COLOR, true);
 		}
 
@@ -383,10 +389,10 @@ public final class UiLayoutAPIManager {
 			int top = bounds.y();
 			int right = left + bounds.width();
 			int bottom = top + bounds.height();
-			context.fill(RenderPipelines.GUI, left, top, right, top + 1, color);
-			context.fill(RenderPipelines.GUI, left, bottom - 1, right, bottom, color);
-			context.fill(RenderPipelines.GUI, left, top, left + 1, bottom, color);
-			context.fill(RenderPipelines.GUI, right - 1, top, right, bottom, color);
+			context.fill(GuiPipeline.DEFAULT, left, top, right, top + 1, color);
+			context.fill(GuiPipeline.DEFAULT, left, bottom - 1, right, bottom, color);
+			context.fill(GuiPipeline.DEFAULT, left, top, left + 1, bottom, color);
+			context.fill(GuiPipeline.DEFAULT, right - 1, top, right, bottom, color);
 		}
 	}
 }

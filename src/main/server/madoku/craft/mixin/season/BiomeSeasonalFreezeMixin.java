@@ -2,9 +2,9 @@ package madoku.craft.mixin.season;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.tags.FluidTags;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import org.spongepowered.asm.mixin.Mixin;
@@ -95,7 +95,7 @@ public abstract class BiomeSeasonalFreezeMixin {
 	private static boolean madoku$isSeasonalWaterCandidate(LevelReader levelReader, BlockPos pos) {
 		BlockState state = levelReader.getBlockState(pos);
 		return state != null
-			&& state.getFluidState().is(FluidTags.WATER)
+			&& state.getFluidState().getType() == Fluids.WATER
 			&& state.getFluidState().isSource();
 	}
 

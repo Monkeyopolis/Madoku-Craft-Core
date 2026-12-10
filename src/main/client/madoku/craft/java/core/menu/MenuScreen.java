@@ -1,11 +1,12 @@
 package madoku.craft.java.core.menu;
 
+import net.minecraft.client.gui.GuiPipeline;
+
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.player.AbstractClientPlayer;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 
@@ -68,7 +69,12 @@ public final class MenuScreen extends Screen {
 
 	@Override
 	protected void init() {
-		this.addRenderableOnly((guiGraphics, mouseX, mouseY, partialTick) -> renderMenu(guiGraphics, mouseX, mouseY));
+	}
+
+	@Override
+	public void extractRenderState(GuiGraphicsExtractor graphics) {
+		super.extractRenderState(graphics);
+		renderMenu(graphics, graphics.mouseX(), graphics.mouseY());
 	}
 
 	@Override
@@ -99,14 +105,14 @@ public final class MenuScreen extends Screen {
 	}
 
 	private void renderMenu(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY) {
-		guiGraphics.fill(RenderPipelines.GUI, 0, 0, this.width, this.height, 0x88000000);
+		guiGraphics.fill(GuiPipeline.DEFAULT, 0, 0, this.width, this.height, 0x88000000);
 
 		List<MenuEntry> entries = MenuAPIManager.entries();
 		int visibleEntryCount = Math.min(entries.size(), 5);
 		int panelX = panelX();
 		int panelY = panelY(visibleEntryCount);
 		guiGraphics.blit(
-			RenderPipelines.GUI_TEXTURED,
+			GuiPipeline.TEXTURED,
 			backgroundTexture(visibleEntryCount),
 			panelX,
 			panelY,
@@ -128,7 +134,7 @@ public final class MenuScreen extends Screen {
 
 		boolean exitHovered = contains(panelX + PANEL_WIDTH - EXIT_RIGHT_INSET - EXIT_SIZE, panelY + EXIT_TOP_INSET, EXIT_SIZE, EXIT_SIZE, mouseX, mouseY);
 		guiGraphics.blit(
-			RenderPipelines.GUI_TEXTURED,
+			GuiPipeline.TEXTURED,
 			exitHovered ? EXIT_HIGHLIGHTED_TEXTURE : EXIT_TEXTURE,
 			panelX + PANEL_WIDTH - EXIT_RIGHT_INSET - EXIT_SIZE,
 			panelY + EXIT_TOP_INSET,
@@ -145,7 +151,7 @@ public final class MenuScreen extends Screen {
 			Bounds bounds = buttonBounds(panelX, panelY, index);
 			boolean hovered = bounds.contains(mouseX, mouseY);
 			guiGraphics.blit(
-				RenderPipelines.GUI_TEXTURED,
+				GuiPipeline.TEXTURED,
 				hovered ? entry.highlightedTexture() : entry.texture(),
 				bounds.x(),
 				bounds.y(),
@@ -175,8 +181,8 @@ public final class MenuScreen extends Screen {
 		guiGraphics.pose().pushMatrix();
 		guiGraphics.pose().translate(x, y);
 		guiGraphics.pose().scale(FACE_SIZE / (float) FACE_SOURCE_SIZE, FACE_SIZE / (float) FACE_SOURCE_SIZE);
-		guiGraphics.blit(RenderPipelines.GUI_TEXTURED, skinTexture, 0, 0, 8.0F, 8.0F, FACE_SOURCE_SIZE, FACE_SOURCE_SIZE, 64, 64);
-		guiGraphics.blit(RenderPipelines.GUI_TEXTURED, skinTexture, 0, 0, 40.0F, 8.0F, FACE_SOURCE_SIZE, FACE_SOURCE_SIZE, 64, 64);
+		guiGraphics.blit(GuiPipeline.TEXTURED, skinTexture, 0, 0, 8.0F, 8.0F, FACE_SOURCE_SIZE, FACE_SOURCE_SIZE, 64, 64);
+		guiGraphics.blit(GuiPipeline.TEXTURED, skinTexture, 0, 0, 40.0F, 8.0F, FACE_SOURCE_SIZE, FACE_SOURCE_SIZE, 64, 64);
 		guiGraphics.pose().popMatrix();
 	}
 

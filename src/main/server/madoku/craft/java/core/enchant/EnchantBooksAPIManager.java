@@ -1362,7 +1362,7 @@ public final class EnchantBooksAPIManager {
 				vanillaDamageProtection
 			);
 		});
-		float totalReductionPercent = Mth.clamp(damageReductionPercent.floatValue(), 0.0F, 100.0F);
+		float totalReductionPercent = Math.clamp(damageReductionPercent.floatValue(), 0.0F, 100.0F);
 		CONFIGURED_DAMAGE_REDUCTION_PERCENT.set(totalReductionPercent);
 		VANILLA_DAMAGE_PROTECTION.set(Math.max(0.0F, vanillaDamageProtection.floatValue()));
 		return 1.0F;
@@ -1381,7 +1381,7 @@ public final class EnchantBooksAPIManager {
 		float configuredReductionPercent = configuredPercent == null ? 0.0F : configuredPercent;
 		float vanillaProtectionValue = vanillaProtection == null ? 0.0F : vanillaProtection;
 		float damageAfterVanillaFallback = CombatRules.getDamageAfterMagicAbsorb(damage, vanillaProtectionValue);
-		float reduction = Mth.clamp(configuredReductionPercent / 100.0F, 0.0F, 1.0F);
+		float reduction = Math.clamp(configuredReductionPercent / 100.0F, 0.0F, 1.0F);
 		return damageAfterVanillaFallback * (1.0F - reduction);
 	}
 

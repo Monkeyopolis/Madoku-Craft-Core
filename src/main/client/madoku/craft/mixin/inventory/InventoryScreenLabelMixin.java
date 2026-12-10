@@ -10,11 +10,11 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(InventoryScreen.class)
 public abstract class InventoryScreenLabelMixin {
 	@Inject(
-		method = "extractLabels(Lnet/minecraft/client/gui/GuiGraphicsExtractor;II)V",
+		method = "extractLabels(Lnet/minecraft/client/gui/GuiGraphicsExtractor;)V",
 		at = @At("HEAD"),
 		cancellable = true
 	)
-	private void madokuCraft$hideInventoryLabels(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, CallbackInfo ci) {
+	private void madokuCraft$hideInventoryLabels(GuiGraphicsExtractor guiGraphics, CallbackInfo ci) {
 		ci.cancel();
 	}
 }

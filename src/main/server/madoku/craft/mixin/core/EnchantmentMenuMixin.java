@@ -30,7 +30,7 @@ public abstract class EnchantmentMenuMixin extends AbstractContainerMenu {
 		CallbackInfo ci
 	) {
 		Slot original = this.slots.get(0);
-		this.slots.set(0, new Slot(original.container, 0, 15, 47) {
+		this.slots.set(0, new Slot(original.container, 0, 15, 47, original.getSection()) {
 			@Override
 			public boolean mayPlace(ItemStack stack) {
 				return !EnchantConfigAPIManager.isEnchantmentTableEnabled() || EnchantTableAPIManager.isAcceptedInput(stack);
