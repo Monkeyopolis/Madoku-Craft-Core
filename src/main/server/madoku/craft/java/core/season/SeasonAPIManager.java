@@ -154,7 +154,10 @@ public final class SeasonAPIManager {
 			: SeasonBiomeClimateAPIManager.resolve(biome);
 		String season = getCurrentSeasonId(level);
 		return new SeasonBiomeClimateAPIManager.Climate(
-			SeasonEnvironmentTransitionAPIManager.adjustSeasonalTemperature(climate.temperature()),
+			SeasonEnvironmentTransitionAPIManager.adjustTemperature(
+				climate.temperature(),
+				season,
+				TimeAPIManager.getCurrentAbsoluteDayTime(level)),
 			SeasonEnvironmentTransitionAPIManager.adjustHumidity(climate.humidity(), season));
 	}
 
@@ -181,7 +184,18 @@ public final class SeasonAPIManager {
 	}
 
 	public static boolean shouldSeasonFreezeAt(ServerLevel level, Biome biome, BlockPos pos) {
+		if (level == null || pos == null) return false;
+		if (SeasonEnvironmentTransitionAPIManager.isWeatherTransitionEnabled()
+			&& resolveSeasonalPrecipitation(level, pos, biome) != Biome.Precipitation.SNOW) {
+			return false;
+		}
 		return SeasonEnvironmentTransitionAPIManager.shouldFreezeAt(level, pos, resolveWaterClimate(level, pos, biome));
+	}
+
+	public static boolean shouldSeasonSnowAt(ServerLevel level, Biome biome, BlockPos pos) {
+		return level != null && pos != null
+			&& SeasonEnvironmentTransitionAPIManager.isWeatherTransitionEnabled()
+			&& resolveSeasonalPrecipitation(level, pos, biome) == Biome.Precipitation.SNOW;
 	}
 
 	public static boolean shouldSeasonMeltAt(ServerLevel level, BlockPos pos) {
@@ -232,7 +246,8 @@ public final class SeasonAPIManager {
 			return 0;
 		}
 		if (!isEnabled()) {
-			return broadcastSeasonCleared(server, force);
+			int sent = broadcastSeasonCleared(server, force);
+			return sent;
 		}
 
 		SeasonPayloadAPIManager payload = currentSyncPayload(server);
@@ -286,7 +301,7 @@ public final class SeasonAPIManager {
 			season,
 			SeasonEnvironmentTransitionAPIManager.getTemperatureOffset(),
 			SeasonEnvironmentTransitionAPIManager.getHumidityOffset(),
-			condition == null ? "" : condition.id(),
+			condition == null ? SeasonWeatherAPIManager.WeatherCondition.CLEAR.id() : condition.id(),
 			SeasonAPIManager.getCurrentSeasonDay(),
 			SeasonConfigManager.getSettings().seasonLengthDays());
 	}

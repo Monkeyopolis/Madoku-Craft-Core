@@ -46,6 +46,8 @@
 		"core.KeyMappingAccessor",
 		"core.ClientLevelTimeMixin",
 		"core.ClientLevelDataAccessor",
+			"season.BiomeSeasonalPrecipitationMixin",
+			"season.LevelSeasonalWeatherClientMixin",
     "core.EnchantmentScreenMixin",
     "core.GuiGraphicsRarityOverlayMixin",
     "inventory.AbstractContainerScreenAccessor",

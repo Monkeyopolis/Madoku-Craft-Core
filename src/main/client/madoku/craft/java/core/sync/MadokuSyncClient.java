@@ -1,6 +1,8 @@
 package madoku.craft.java.core.sync;
 
 import madoku.craft.java.core.recipes.RecipesClientSyncAPIManager;
+import madoku.craft.java.core.season.SeasonClientAPIManager;
+import madoku.craft.java.core.season.SeasonPayloadAPIManager;
 import madoku.craft.mixin.core.ClientLevelDataAccessor;
 import madoku.craft.java.core.time.TimePayloadAPIManager;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
@@ -34,6 +36,17 @@ public final class MadokuSyncClient {
 				} catch (RuntimeException exception) {
 					LOGGER.warn("Failed to process synchronized configuration {}.", payload.configId(), exception);
 				}
+			})
+		);
+		ClientPlayNetworking.registerGlobalReceiver(SeasonPayloadAPIManager.TYPE, (payload, context) ->
+			context.client().execute(() -> {
+				SeasonClientAPIManager.update(
+					payload.season(),
+					payload.temperatureOffset(),
+					payload.humidityOffset(),
+					payload.weatherCondition(),
+					payload.seasonDay(),
+					payload.seasonLengthDays());
 			})
 		);
 		ClientPlayNetworking.registerGlobalReceiver(TimePayloadAPIManager.TYPE, (payload, context) ->

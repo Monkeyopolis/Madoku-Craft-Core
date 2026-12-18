@@ -75,7 +75,8 @@ public abstract class BiomeSeasonalFreezeMixin {
 			return;
 		}
 		Biome biome = (Biome) (Object) this;
-		if (SeasonAPIManager.resolveSeasonalPrecipitation(serverLevel, pos, biome) != Biome.Precipitation.SNOW) {
+		Biome.Precipitation resolvedPrecipitation = SeasonAPIManager.resolveSeasonalPrecipitation(serverLevel, pos, biome);
+		if (resolvedPrecipitation != Biome.Precipitation.SNOW) {
 			cir.setReturnValue(false);
 			return;
 		}
@@ -83,8 +84,11 @@ public abstract class BiomeSeasonalFreezeMixin {
 			return;
 		}
 
-		boolean seasonalFreeze = SeasonAPIManager.shouldSeasonFreezeAt(serverLevel, biome, pos);
-		if (!seasonalFreeze || !madoku$canPlaceSeasonalSnow(levelReader, pos)) {
+		boolean seasonalSnow = SeasonAPIManager.shouldSeasonSnowAt(serverLevel, biome, pos);
+		BlockState stateAtPos = levelReader.getBlockState(pos);
+		boolean air = stateAtPos != null && stateAtPos.isAir();
+		boolean canSurvive = air && Blocks.SNOW.defaultBlockState().canSurvive(levelReader, pos);
+		if (!seasonalSnow || !canSurvive) {
 			cir.setReturnValue(false);
 			return;
 		}
@@ -99,11 +103,4 @@ public abstract class BiomeSeasonalFreezeMixin {
 			&& state.getFluidState().isSource();
 	}
 
-	private static boolean madoku$canPlaceSeasonalSnow(LevelReader levelReader, BlockPos pos) {
-		BlockState stateAtPos = levelReader.getBlockState(pos);
-		if (stateAtPos == null || !stateAtPos.isAir()) {
-			return false;
-		}
-		return Blocks.SNOW.defaultBlockState().canSurvive(levelReader, pos);
-	}
 }

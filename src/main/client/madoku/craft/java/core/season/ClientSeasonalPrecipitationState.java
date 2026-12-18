@@ -124,19 +124,22 @@ public final class ClientSeasonalPrecipitationState {
 
 	public static boolean isPrecipitating() {
 		ClientLevel clientLevel = level;
-		if (clientLevel == null) return false;
-		if (!isWeatherAuthoritative()) return clientLevel.isRaining();
-		return isPrecipitatingCondition();
+		boolean authoritative = isWeatherAuthoritative();
+		boolean vanillaRaining = clientLevel != null && clientLevel.isRaining();
+		boolean result = clientLevel != null && (authoritative ? isPrecipitatingCondition() : vanillaRaining);
+		return result;
 	}
 
 	public static float resolveRainLevel(float vanillaLevel) {
-		if (!isWeatherAuthoritative()) return vanillaLevel;
-		return isPrecipitatingCondition() ? 1.0F : 0.0F;
+		boolean authoritative = isWeatherAuthoritative();
+		float result = authoritative && isPrecipitatingCondition() ? 1.0F : authoritative ? 0.0F : vanillaLevel;
+		return result;
 	}
 
 	public static float resolveThunderLevel(float vanillaLevel) {
-		if (!isWeatherAuthoritative()) return vanillaLevel;
-		return "thunderstorm-weather".equals(weatherCondition) ? 1.0F : 0.0F;
+		boolean authoritative = isWeatherAuthoritative();
+		float result = authoritative ? ("thunderstorm-weather".equals(weatherCondition) ? 1.0F : 0.0F) : vanillaLevel;
+		return result;
 	}
 
 	private static boolean isWeatherAuthoritative() {

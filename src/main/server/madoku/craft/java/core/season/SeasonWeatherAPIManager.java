@@ -11,7 +11,6 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 
-import java.lang.reflect.Method;
 import java.util.IdentityHashMap;
 import java.util.Map;
 
@@ -38,7 +37,6 @@ public final class SeasonWeatherAPIManager {
 	private static volatile long nextEvaluationAbsoluteTime = -1L;
 	private static volatile long conditionEndAbsoluteTime = -1L;
 	private static volatile long lastObservedAbsoluteTime = -1L;
-	private static volatile WeatherCondition lastAppliedCondition;
 	private static volatile long nextAdaptivePollGameplayTick = -1L;
 	private static final Map<ServerLevel, WeatherCondition> lastAppliedLevelConditions = new IdentityHashMap<>();
 
@@ -55,7 +53,6 @@ public final class SeasonWeatherAPIManager {
 		nextEvaluationAbsoluteTime = -1L;
 		conditionEndAbsoluteTime = -1L;
 		lastObservedAbsoluteTime = -1L;
-		lastAppliedCondition = null;
 		nextAdaptivePollGameplayTick = -1L;
 		lastAppliedLevelConditions.clear();
 		AdaptiveIntervalAPIManager.clearSystem(ADAPTIVE_INTERVAL_SYSTEM_ID);
@@ -80,7 +77,6 @@ public final class SeasonWeatherAPIManager {
 		DataSystemsAPIManager.registerSystem(DATA_SYSTEM_ID);
 		currentCondition = null;
 		conditionEndAbsoluteTime = -1L;
-		lastAppliedCondition = null;
 		nextAdaptivePollGameplayTick = -1L;
 		lastAppliedLevelConditions.clear();
 		long now = currentAbsoluteTime(server);
@@ -275,48 +271,12 @@ public final class SeasonWeatherAPIManager {
 		int timer = Integer.MAX_VALUE;
 		for (ServerLevel level : server.getAllLevels()) {
 			if (!forceSync && lastAppliedLevelConditions.get(level) == condition) continue;
-			Object weatherData = invokeNoArg(level, "getWeatherData");
-			if (weatherData == null) continue;
-			invokeWeatherSetter(weatherData, "setClearWeatherTime", new Class<?>[] { int.class }, new Object[] { condition == WeatherCondition.CLEAR ? timer : 0 });
-			invokeWeatherSetter(weatherData, "setRainTime", new Class<?>[] { int.class }, new Object[] { condition == WeatherCondition.CLEAR ? 0 : timer });
-			invokeWeatherSetter(weatherData, "setThunderTime", new Class<?>[] { int.class }, new Object[] { condition == WeatherCondition.THUNDERSTORM ? timer : 0 });
-			invokeWeatherSetter(weatherData, "setRaining", new Class<?>[] { boolean.class }, new Object[] { condition.precipitating() });
-			invokeWeatherSetter(weatherData, "setThundering", new Class<?>[] { boolean.class }, new Object[] { condition == WeatherCondition.THUNDERSTORM });
+			int clearWeatherTime = condition == WeatherCondition.CLEAR ? timer : 0;
+			int rainTime = condition == WeatherCondition.CLEAR ? 0 : timer;
+			boolean raining = condition.precipitating();
+			boolean thundering = condition == WeatherCondition.THUNDERSTORM;
+			level.setWeatherParameters(clearWeatherTime, rainTime, raining, thundering);
 			lastAppliedLevelConditions.put(level, condition);
-		}
-
-		if (forceSync || lastAppliedCondition != condition) {
-			invokeWeatherSetter(server, condition, timer);
-			lastAppliedCondition = condition;
-		}
-	}
-
-	private static void invokeWeatherSetter(MinecraftServer server, WeatherCondition condition, int timer) {
-		try {
-			Method method = server.getClass().getMethod(
-				"setWeatherParameters", int.class, int.class, boolean.class, boolean.class);
-			method.invoke(server,
-				condition == WeatherCondition.CLEAR ? timer : 0,
-				condition == WeatherCondition.CLEAR ? 0 : timer,
-				condition.precipitating(),
-				condition == WeatherCondition.THUNDERSTORM);
-		} catch (ReflectiveOperationException | RuntimeException exception) {
-		}
-	}
-
-	private static Object invokeNoArg(Object target, String methodName) {
-		if (target == null) return null;
-		try { return target.getClass().getMethod(methodName).invoke(target); }
-		catch (ReflectiveOperationException | RuntimeException ignored) { return null; }
-	}
-
-	private static boolean invokeWeatherSetter(Object target, String methodName, Class<?>[] parameterTypes, Object[] values) {
-		try {
-			Method method = target.getClass().getMethod(methodName, parameterTypes);
-			method.invoke(target, values);
-			return true;
-		} catch (ReflectiveOperationException | RuntimeException ignored) {
-			return false;
 		}
 	}
 

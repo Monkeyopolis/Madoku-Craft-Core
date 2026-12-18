@@ -2,7 +2,10 @@ package madoku.craft.mixin.core;
 
 import java.util.Collection;
 import java.util.List;
+import java.util.Map;
 import madoku.craft.java.core.recipes.RecipesAPIManager;
+import net.minecraft.server.packs.resources.ResourceManager;
+import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeManager;
 import org.spongepowered.asm.mixin.Mixin;
@@ -21,7 +24,12 @@ public abstract class RecipeManagerRecipeOverridesMixin {
 	public abstract void replaceRecipes(Iterable<RecipeHolder<?>> recipes);
 
 	@Inject(method = "apply", at = @At("TAIL"))
-	private void madoku$applyRecipeConfig(Object recipes, Object resourceManager, Object profiler, CallbackInfo ci) {
+	private void madoku$applyRecipeConfig(
+		Map<?, ?> recipes,
+		ResourceManager resourceManager,
+		ProfilerFiller profiler,
+		CallbackInfo ci
+	) {
 		List<RecipeHolder<?>> resolvedRecipes = RecipesAPIManager.applyRecipeOverrides(this.getRecipes());
 		this.replaceRecipes(resolvedRecipes);
 	}

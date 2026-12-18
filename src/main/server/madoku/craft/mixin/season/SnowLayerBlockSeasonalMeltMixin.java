@@ -35,7 +35,8 @@ public abstract class SnowLayerBlockSeasonalMeltMixin {
 			return;
 		}
 
-		if (SeasonAPIManager.shouldSeasonMeltAt(level, pos)) {
+		boolean shouldMelt = SeasonAPIManager.shouldSeasonMeltAt(level, pos);
+		if (shouldMelt) {
 			level.removeBlock(pos, false);
 		}
 		ci.cancel();

@@ -4,8 +4,8 @@ import madoku.craft.java.core.data.ChunkDataAPIManager;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.BucketItem;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.BlockHitResult;
 import org.spongepowered.asm.mixin.Mixin;
@@ -18,7 +18,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public abstract class BucketItemPlacedBlockTrackingMixin {
 	@Inject(method = "emptyContents", at = @At("RETURN"))
 	private void madokuCraft$trackPlacedFluid(
-		LivingEntity entity,
+		Player entity,
 		Level level,
 		BlockPos pos,
 		BlockHitResult hitResult,

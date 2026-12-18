@@ -1,7 +1,6 @@
 package madoku.craft.mixin.core;
 
 import madoku.craft.java.core.status.EntityStunManager;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.phys.Vec3;
@@ -28,7 +27,6 @@ public abstract class MobStunMixin {
 
 	@Inject(method = "doHurtTarget", at = @At("HEAD"), cancellable = true)
 	private void madokuCraft$disableStunnedMobAttack(
-		ServerLevel level,
 		Entity target,
 		CallbackInfoReturnable<Boolean> cir
 	) {
