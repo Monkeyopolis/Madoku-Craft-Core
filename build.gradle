@@ -87,10 +87,18 @@ tasks.register("validateMadokuBoundaries") {
 			"src/main/java/madoku/craft/core/MadokuCraftCore.java",
 			"src/client/java/madoku/craft/core/client/MadokuCraftCoreClient.java"
 		].collect { new File(projectRoot, it).canonicalPath }
+		def allowedSourceRoots = [
+			"src/main/java/madoku/craft/core/data",
+			"src/main/java/madoku/craft/core/json"
+		].collect { new File(projectRoot, it).canonicalPath }
 		def errors = []
 
 		sourcePaths.each { sourcePath ->
-			if (!allowedSources.contains(new File(sourcePath).canonicalPath)) {
+			def canonicalSource = new File(sourcePath).canonicalPath
+			def isAllowedRootSource = allowedSourceRoots.any { root ->
+				canonicalSource == root || canonicalSource.startsWith(root + File.separator)
+			}
+			if (!allowedSources.contains(canonicalSource) && !isAllowedRootSource) {
 				errors << "Core source must remain within the approved entrypoints: ${sourcePath}"
 			}
 		}
