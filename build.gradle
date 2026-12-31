@@ -89,7 +89,12 @@ tasks.register("validateMadokuBoundaries") {
 		].collect { new File(projectRoot, it).canonicalPath }
 		def allowedSourceRoots = [
 			"src/main/java/madoku/craft/core/data",
-			"src/main/java/madoku/craft/core/json"
+			"src/main/java/madoku/craft/core/json",
+			"src/main/java/madoku/craft/core/lifecycle",
+		"src/main/java/madoku/craft/core/mixin",
+		"src/main/java/madoku/craft/core/position",
+		"src/main/java/madoku/craft/core/time",
+			"src/client/java/madoku/craft/core/client/lifecycle"
 		].collect { new File(projectRoot, it).canonicalPath }
 		def errors = []
 

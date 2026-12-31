@@ -13,6 +13,9 @@
 	"license": "CC0-1.0",
 	"icon": "assets/madoku-craft-core/icon.png",
 	"environment": "*",
+	"mixins": [
+		"madoku-craft-core.mixins.json"
+	],
 	"entrypoints": {
 		"main": [
 			"madoku.craft.core.MadokuCraftCore"
