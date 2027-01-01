@@ -102,6 +102,7 @@ public final class ElapsedTickScheduler {
 	public void tick(MinecraftServer server) {
 		MinecraftServer checkedServer = Objects.requireNonNull(server, "server");
 		int callbacks = 0;
+		this.removeUnloadedLevels(checkedServer);
 
 		for (ServerLevel level : checkedServer.getAllLevels()) {
 			PriorityQueue<ScheduledTask> queue = this.tasksByLevel.get(level.dimension());
@@ -141,6 +142,16 @@ public final class ElapsedTickScheduler {
 
 			if (queue.isEmpty()) {
 				this.tasksByLevel.remove(level.dimension());
+			}
+		}
+	}
+
+	private void removeUnloadedLevels(MinecraftServer server) {
+		var iterator = this.tasksByLevel.entrySet().iterator();
+		while (iterator.hasNext()) {
+			Map.Entry<ResourceKey<Level>, PriorityQueue<ScheduledTask>> entry = iterator.next();
+			if (server.getLevel(entry.getKey()) == null) {
+				iterator.remove();
 			}
 		}
 	}

@@ -7,6 +7,7 @@ import net.minecraft.server.MinecraftServer;
 import madoku.craft.core.lifecycle.ModuleLifecycle;
 import madoku.craft.core.lifecycle.ModuleLifecycleRegistrar;
 import madoku.craft.core.position.PositionTickEngine;
+import madoku.craft.core.provenance.ProvenanceContext;
 import madoku.craft.core.time.ElapsedTickScheduler;
 
 import org.slf4j.Logger;
@@ -36,5 +37,6 @@ public class MadokuCraftCore implements ModInitializer, ModuleLifecycle {
 	public void onServerStopping(MinecraftServer server) {
 		ELAPSED_TICK_SCHEDULER.reset();
 		POSITION_TICK_ENGINE.reset();
+		ProvenanceContext.clearCurrentThread();
 	}
 }

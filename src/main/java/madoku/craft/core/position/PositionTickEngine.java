@@ -138,12 +138,16 @@ public final class PositionTickEngine {
 		return this.currentPosition;
 	}
 
-	/** Clears all transient cursor and listener state. */
+	/**
+	 * Clears transient cursor and invocation state.
+	 *
+	 * <p>Listener registrations are process-scoped and intentionally survive a
+	 * server restart within the same JVM. Callers own registration handles and
+	 * must unregister them when their module is unloaded.</p>
+	 */
 	public void reset() {
 		this.currentInvocation = null;
 		this.statesByLevel.clear();
-		this.registrations.clear();
-		this.activeListenerCount = 0;
 	}
 
 	private void dispatch() {
